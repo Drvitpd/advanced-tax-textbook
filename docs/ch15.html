@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แอปบทที่ 15 ภาษีส่วนเพิ่มขั้นต่ำ (Pillar Two) กับนิติบุคคลไทย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#15233a; --muted:#5a6678; --line:#d5dbe3;
+  --accent:#0d6466; --accent-soft:#e1efef; --gate:#a86a12; --gate-soft:#f7ecd9;
+  --ok:#2f7d32; --stop:#b3261e; --stop-soft:#f8e3e1;
+  --display:"Noto Serif Thai",Georgia,serif; --body:"Noto Sans Thai",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1620; --paper:#17212d; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2c3a4a;
+  --accent:#4fb8b4; --accent-soft:#163334; --gate:#e2a54a; --gate-soft:#3a2c14;
+  --ok:#74c27a; --stop:#f08a80; --stop-soft:#3c1d1b; color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.65;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:12px;background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:14px}
+.brand img{height:40px;width:auto;display:block}
+.brand .org{font-family:var(--display);font-weight:700;font-size:1.15rem;color:#15233a;border-left:2px solid #d5dbe3;padding-left:12px;line-height:1.2}
+header h1{font-family:var(--display);font-size:1.7rem;line-height:1.3;margin:0 0 6px;text-wrap:balance}
+header p{margin:0 0 10px;color:var(--muted);max-width:70ch}
+.note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--gate);padding:4px 10px;background:var(--gate-soft);border-radius:0 6px 6px 0}
+section.lab{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px}
+section.lab h2{font-family:var(--display);font-size:1.25rem;margin:0 0 4px}
+.lab-tag{font-size:.8rem;color:var(--accent);font-weight:700}
+.lab > p{margin:4px 0 14px;color:var(--muted);max-width:72ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 10px}
+legend{font-weight:700;font-size:.92rem;padding:0 4px}
+label.opt{display:flex;gap:8px;align-items:flex-start;padding:2px 0;cursor:pointer;font-size:.95rem}
+.gate{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px}
+.gate .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--muted)}
+.gate.pass{border-color:var(--ok)} .gate.pass .dot{background:var(--ok)}
+.gate.stop{border-color:var(--stop);background:var(--stop-soft)} .gate.stop .dot{background:var(--stop)}
+.gate.skip{opacity:.45}
+.gate b{display:block} .gate small{color:var(--muted)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:.95rem}
+.num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.num label{display:block;font-size:.85rem;color:var(--muted)}
+.num input{width:100%;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.82rem;color:var(--muted)}
+td.n,th.n{text-align:right}
+tr.total td{font-weight:700;border-top:2px solid var(--line)}
+select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+.mark{font-weight:700;white-space:nowrap}
+.mark.ok{color:var(--ok)} .mark.no{color:var(--stop)}
+button{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gate);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+textarea{width:100%;min-height:220px;font:inherit;font-size:.9rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.q{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.q .stem{font-weight:500;margin-bottom:6px}
+.q .lo{font-size:.78rem;color:var(--gate);font-weight:700}
+.q .fb{margin-top:6px;font-size:.92rem;padding:6px 10px;border-radius:6px;display:none}
+.q .fb.show{display:block}
+.q .fb.ok{background:var(--accent-soft)} .q .fb.no{background:var(--stop-soft)}
+.score{font-weight:700}
+footer{font-size:.85rem;color:var(--muted)}
+footer ul{padding-left:20px}
+.dim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.dim div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.88rem}
+.dim .pass{border-color:var(--ok)} .dim .fail{border-color:var(--stop);background:var(--stop-soft)} .dim .na{opacity:.6}
+.dim b{display:block}
+input[type=date]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%}
+</style><style>.atx-nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;margin:0 0 4px}.atx-nav a{color:var(--accent,#0d6466);font-weight:700;text-decoration:none}.atx-nav a:hover{text-decoration:underline}main>*{min-width:0}.tbl,table{max-width:100%}.brand img{height:56px;max-width:100%}@media (max-width:480px){.brand img{height:44px}}</style>
+<script src="gate.js"></script>
+</head><body>
+<main>
+<nav class="atx-nav" aria-label="นำทาง"><a href="./">สารบัญแอปประจำเล่ม</a> · <a href="ch12.html">บทที่ 12</a></nav>
+<header>
+  <div class="brand"><img src="brand/logo.png" alt="Dr.VIT & PD | TaxBiz Clear" data-atx-logo></div>
+  <h1>แอปบทที่ 15 ภาษีส่วนเพิ่มขั้นต่ำ (Pillar Two) กับนิติบุคคลไทย</h1>
+  <p>แอปนี้ใช้คู่กับบทที่ 15 ฝึกไล่แบบจำลองห้าขั้นของภาษีส่วนเพิ่ม คำนวณอัตราภาษีที่แท้จริง (Effective Tax Rate: ETR) ส่วนที่ยอมให้หักออกตามเหตุแห่งสาระ (Substance-based Income Exclusion: SBIE) และภาษีส่วนเพิ่ม (Top-up Tax) เทียบสิทธิ BOI กับเครดิตภาษีที่ขอคืนได้ที่เป็นไปตามเกณฑ์ (Qualified Refundable Tax Credit: QRTC) และดูภาระภาษีในปีถัดไป ค่าตั้งต้นทุกใบงานคือกรณีนำบท บริษัท สยามคอมโพเนนท์ จำกัด (หน่วย: ล้านบาท)</p>
+  <p class="note">ตัวเลขเป็นข้อมูลจำลองเพื่อการสอน สถานะกฎหมาย ณ 29 พ.ย. 2569 กฎกระทรวงเรื่องการปรับฐานภาษีและกฎหมาย QRTC ยังเป็นร่าง ห้ามนำข้อมูลผู้เสียภาษีจริงใส่แอป</p>
+</header>
+
+<section class="lab"><span class="lab-tag">ใบงาน 1 · LO1</span><h2>แบบจำลองห้าขั้นของภาษีส่วนเพิ่ม (หัวข้อ 15.5.2 และแผนภาพ 15.1)</h2>
+<p>กรอกรายได้ตามงบการเงินรวมของกลุ่มสี่รอบก่อน และอัตราภาษีที่แท้จริงของไทย แอปบอกว่ากลุ่มไปถึงขั้นใด</p>
+<div class="cols"><div>
+<div class="num"><label>รายได้รวมรอบก่อน 1 (ล้านยูโร)<input id="r1" type="number" value="1200"></label><label>รอบก่อน 2<input id="r2" type="number" value="1180"></label><label>รอบก่อน 3<input id="r3" type="number" value="1150"></label><label>รอบก่อน 4<input id="r4" type="number" value="1100"></label></div>
+<fieldset><legend>ตำแหน่งของบริษัทไทยในกลุ่ม</legend><label class="opt"><input type="radio" name="role" value="sub" checked> บริษัทลูก</label><label class="opt"><input type="radio" name="role" value="upe"> บริษัทแม่ลำดับสูงสุด</label></fieldset>
+<div class="num"><label>ETR ของไทย (ร้อยละ)<input id="e1" type="number" value="5" step="0.1"></label></div>
+</div><div id="g1"></div></div></section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 2 · LO2 · LO3</span><h2>ETR SBIE และภาษีส่วนเพิ่ม (ตัวอย่าง 15.1 และ 15.2)</h2>
+<p>ค่าตั้งต้นให้ภาษีส่วนเพิ่ม 81.92 ล้านบาท ติ๊กช่องภาษีรอการตัดบัญชีเพื่อดูผลเมื่อยอด 20 ล้านบาทยังคิดที่อัตราร้อยละ 20 (ย่อหน้าใต้ตัวอย่าง 15.1)</p>
+<div class="cols"><div>
+<div class="num"><label>รอบบัญชีที่เริ่มในปี<select id="y2"><option>2568</option><option>2569</option><option>2570</option><option>2571</option><option>2572</option><option>2573</option><option>2574</option><option>2575</option><option value="2576">2576 เป็นต้นไป</option></select></label><label>กำไรตามฐานภาษีส่วนเพิ่ม<input id="b2" type="number" value="1000"></label><label>ภาษีปีปัจจุบัน<input id="c2" type="number" value="30"></label><label>ภาษีเงินได้รอการตัดบัญชี<input id="d2" type="number" value="20"></label><label>ค่าตอบแทนลูกจ้าง<input id="p2" type="number" value="300"></label><label>สินทรัพย์ที่มีตัวตน<input id="a2" type="number" value="2000"></label></div>
+<label class="opt"><input type="checkbox" id="rc2"> ภาษีรอการตัดบัญชีคิดที่ร้อยละ 20 ต้องคำนวณใหม่ที่ร้อยละ 15 (GloBE ข้อ 4.4.1)</label>
+</div><div class="tbl"><table><tbody id="t2"></tbody></table></div></div>
+<div class="verdict" id="v2"></div></section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 3 · LO4</span><h2>สิทธิ BOI เทียบ QRTC (ตัวอย่าง 15.3)</h2>
+<p>ใช้กำไร ค่าตอบแทน สินทรัพย์ และปีจากใบงาน 2 สมมติว่า QRTC ไม่ต้องเสียภาษีเงินได้นิติบุคคล เพราะร่างกฎหมายยังไม่กำหนดเรื่องนี้</p>
+<div class="cols"><div class="num"><label>ภาษีที่นับได้เมื่อไม่มีสิทธิ BOI<input id="n3" type="number" value="200"></label><label>ภาษีที่นับได้เมื่อยกเว้นตามบัตรส่งเสริม<input id="k3" type="number" value="50"></label><label>QRTC แทนการยกเว้น<input id="q3" type="number" value="150"></label></div>
+<div class="tbl"><table><thead><tr><th>รายการ</th><th class="n">ไม่มี BOI</th><th class="n">ยกเว้นภาษี</th><th class="n">QRTC</th></tr></thead><tbody id="t3"></tbody></table></div></div>
+<div class="verdict" id="v3"></div></section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 4 · LO4 · LO5</span><h2>ภาระภาษีส่วนเพิ่มในปีถัดไป (หัวข้อ 15.7.3)</h2>
+<p>ใช้ตัวเลขจากใบงาน 2 คงที่ทุกปี เปลี่ยนเฉพาะอัตรา SBIE ตามตาราง 15.4 ใช้ตั้งงบประมาณภาษีล่วงหน้า</p>
+<div class="tbl"><table><thead><tr><th>รอบบัญชี</th><th class="n">SBIE</th><th class="n">กำไรส่วนเกิน</th><th class="n">ภาษีส่วนเพิ่ม</th></tr></thead><tbody id="t4"></tbody></table></div>
+<p class="note">กำหนดยื่นแบบแสดงรายการและชำระภาษีรอบ 2568 คือ 30 มิ.ย. 2570 (มาตรา 58) แลกเปลี่ยน GIR ครั้งแรกภายในเดือนธันวาคม 2570</p></section>
+
+<style>.atx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.atx-tabs button{background:transparent;color:var(--accent,#0d6466);border:1px solid var(--accent,#0d6466)}.atx-tabs button[aria-selected=true]{background:var(--accent,#0d6466);color:#fff}.atx-pane[hidden]{display:none}.atx-q{border:1px solid var(--line,#d5dbe3);border-radius:8px;padding:12px 14px;margin-bottom:10px}.atx-q .lo{font-size:.78rem;color:var(--gate,#a86a12);font-weight:700}.atx-q .fb{margin-top:6px;font-size:.92rem;padding:6px 10px;border-radius:6px;display:none}.atx-q .fb.show{display:block}.atx-q .fb.ok{background:var(--accent-soft,#e1efef)}.atx-q .fb.no{background:var(--stop-soft,#f8e3e1)}.atx-g input{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line,#d5dbe3);border-radius:6px;margin-bottom:8px;background:var(--paper,#fff);color:var(--ink,#15233a)}details.atx-d{border:1px solid var(--line,#d5dbe3);border-radius:8px;padding:8px 12px;margin-bottom:8px}</style>
+<section class="lab" id="atx-data"><span class="lab-tag">ท้ายบท</span><h2>แบบทดสอบและทบทวน</h2>
+<div class="atx-tabs" role="tablist">
+<button type="button" role="tab" data-tab="quiz" aria-selected="true">แบบทดสอบ 8 ข้อ</button>
+<button type="button" role="tab" data-tab="prob" aria-selected="false">แนวตอบโจทย์</button>
+<button type="button" role="tab" data-tab="self" aria-selected="false">ประเมินตนเอง</button>
+<button type="button" role="tab" data-tab="gloss" aria-selected="false">อภิธานศัพท์</button>
+</div>
+<div class="atx-pane" data-pane="quiz"><p>เลือกคำตอบแล้วดูเฉลยทันที คะแนน <b id="atx-score">0 / 8</b></p>
+<div class="atx-q" data-ans="1" data-why="มาตรา 26 ดูรายได้ตามงบการเงินรวมของบริษัทแม่ลำดับสูงสุด ต้องถึง 750 ล้านยูโรในอย่างน้อยสองจากสี่รอบบัญชีก่อนรอบที่พิจารณา ไม่ดูรายได้ของบริษัทไทย (หัวข้อ 15.4)"><div class="lo">ข้อ 1 · LO1 · เข้าใจ</div><div>เกณฑ์รายได้ 750 ล้านยูโรตามมาตรา 26 พิจารณาจากข้อใด</div><label class="opt"><input type="radio" name="atxq1" value="0"> ก. รายได้ของบริษัทลูกในไทยในรอบบัญชีปัจจุบัน</label><label class="opt"><input type="radio" name="atxq1" value="1"> ข. รายได้ตามงบการเงินรวมของกลุ่มในสองจากสี่รอบก่อน</label><label class="opt"><input type="radio" name="atxq1" value="2"> ค. รายได้ตาม ภ.ง.ด.50 ของทุกหน่วยในไทยรวมกัน</label><label class="opt"><input type="radio" name="atxq1" value="3"> ง. รายได้ของบริษัทแม่ในประเทศของบริษัทแม่ในรอบก่อน</label><div class="fb"></div></div>
+<div class="atx-q" data-ans="3" data-why="มาตรา 52 อยู่ในส่วนที่ 6 ภาษีส่วนเพิ่มในประเทศไทย ซึ่งเก็บก่อนภาษีส่วนเพิ่มต่างประเทศของประเทศบริษัทแม่ (หัวข้อ 15.5.1)"><div class="lo">ข้อ 2 · LO1 · เข้าใจ</div><div>ภาษีส่วนเพิ่มที่ไทยเก็บจากหน่วยในเครือในไทยก่อนประเทศอื่นเป็นภาษีตามมาตราใด</div><label class="opt"><input type="radio" name="atxq2" value="0"> ก. มาตรา 26</label><label class="opt"><input type="radio" name="atxq2" value="1"> ข. มาตรา 35</label><label class="opt"><input type="radio" name="atxq2" value="2"> ค. มาตรา 42</label><label class="opt"><input type="radio" name="atxq2" value="3"> ง. มาตรา 52</label><div class="fb"></div></div>
+<div class="atx-q" data-ans="1" data-why="ประกาศกระทรวงการคลังเกี่ยวกับภาษีส่วนเพิ่ม (ฉบับที่ 1) กำหนดปี 2569 ร้อยละ 9.4 และ 7.4 ส่วน 9.6 และ 7.6 เป็นของปี 2568 (ตาราง 15.4)"><div class="lo">ข้อ 3 · LO2 · ประยุกต์</div><div>อัตรา SBIE สำหรับรอบบัญชีที่เริ่มในปี 2569 (ค่าตอบแทนลูกจ้าง / สินทรัพย์ที่มีตัวตน) คือข้อใด</div><label class="opt"><input type="radio" name="atxq3" value="0"> ก. ร้อยละ 9.6 / 7.6</label><label class="opt"><input type="radio" name="atxq3" value="1"> ข. ร้อยละ 9.4 / 7.4</label><label class="opt"><input type="radio" name="atxq3" value="2"> ค. ร้อยละ 9.2 / 7.2</label><label class="opt"><input type="radio" name="atxq3" value="3"> ง. ร้อยละ 5.0 / 5.0</label><div class="fb"></div></div>
+<div class="atx-q" data-ans="0" data-why="อัตราภาษีที่แท้จริงเท่ากับ 40 ÷ 500 = ร้อยละ 8 อัตราภาษีส่วนเพิ่มจึงเท่ากับร้อยละ 15 − 8 = ร้อยละ 7 (หัวข้อ 15.6 และ 15.7.1)"><div class="lo">ข้อ 4 · LO2 · ประยุกต์</div><div>กลุ่มหนึ่งมีกำไรตามฐานภาษีส่วนเพิ่มในไทย 500 ล้านบาท และภาษีที่นับได้ 40 ล้านบาท อัตราภาษีส่วนเพิ่มคือข้อใด</div><label class="opt"><input type="radio" name="atxq4" value="0"> ก. ร้อยละ 7</label><label class="opt"><input type="radio" name="atxq4" value="1"> ข. ร้อยละ 8</label><label class="opt"><input type="radio" name="atxq4" value="2"> ค. ร้อยละ 12</label><label class="opt"><input type="radio" name="atxq4" value="3"> ง. ร้อยละ 15</label><div class="fb"></div></div>
+<div class="atx-q" data-ans="0" data-why="ภ.ง.ด.50 หักกำไรจากกิจการที่ได้รับส่งเสริม 850 ล้านบาทออก ฐานจึงเหลือ 150 แต่ฐานภาษีส่วนเพิ่มนับกำไรนั้นเต็มจำนวน ได้ 1,000 ส่วนเงินปันผลรับหักออกในทั้งสองฐาน (ตาราง 15.5 และการกระทบยอดสองฐาน)"><div class="lo">ข้อ 5 · LO3 · วิเคราะห์</div><div>ข้อใดอธิบายเหตุที่กำไรสุทธิใน ภ.ง.ด.50 ของบริษัทในกรณีนำบทต่ำกว่าฐานภาษีส่วนเพิ่มได้ถูกต้องที่สุด</div><label class="opt"><input type="radio" name="atxq5" value="0"> ก. ฐานภาษีส่วนเพิ่มไม่หักกำไรจากกิจการที่ได้รับส่งเสริม</label><label class="opt"><input type="radio" name="atxq5" value="1"> ข. ฐานภาษีส่วนเพิ่มบวกกลับค่าเสื่อมราคาทั้งหมด</label><label class="opt"><input type="radio" name="atxq5" value="2"> ค. ฐานภาษีส่วนเพิ่มไม่หักเงินปันผลรับทุกกรณี</label><label class="opt"><input type="radio" name="atxq5" value="3"> ง. ฐานภาษีส่วนเพิ่มคิดจากรายได้ก่อนหักค่าใช้จ่าย</label><div class="fb"></div></div>
+<div class="atx-q" data-ans="2" data-why="GloBE ข้อ 10.1 นิยามค่าใช้จ่ายที่ขัดนโยบายสาธารณะให้รวมค่าปรับแต่ละรายการที่เท่ากับหรือเกิน 50,000 ยูโร ไม่ได้ดูยอดรวมทั้งปี (ตาราง 15.5)"><div class="lo">ข้อ 6 · LO3 · วิเคราะห์</div><div>ตามกฎ GloBE ค่าปรับที่ต้องบวกกลับเข้าฐานภาษีส่วนเพิ่มคือข้อใด</div><label class="opt"><input type="radio" name="atxq6" value="0"> ก. ค่าปรับทุกรายการไม่ว่าจำนวนเท่าใด</label><label class="opt"><input type="radio" name="atxq6" value="1"> ข. ค่าปรับที่รวมกันทั้งปีเกิน 50,000 ยูโร</label><label class="opt"><input type="radio" name="atxq6" value="2"> ค. ค่าปรับแต่ละรายการตั้งแต่ 50,000 ยูโรขึ้นไป</label><label class="opt"><input type="radio" name="atxq6" value="3"> ง. เฉพาะค่าปรับตามกฎหมายภาษีอากร</label><div class="fb"></div></div>
+<div class="atx-q" data-ans="0" data-why="กฎ GloBE นับ QRTC เป็นรายได้ อัตราภาษีที่แท้จริงจึงลดเพียงเล็กน้อย ในตัวอย่าง 15.3 ได้ร้อยละ 17.4 และไม่มีภาษีส่วนเพิ่ม ส่วนการยกเว้นภาษีลดภาษีที่นับได้โดยตรงจนเหลือร้อยละ 5 (หัวข้อ 15.9.1)"><div class="lo">ข้อ 7 · LO4 · ประเมิน</div><div>เหตุใด QRTC จึงลดผลกระทบของภาษีส่วนเพิ่มได้มากกว่าการยกเว้นภาษีเงินได้นิติบุคคล</div><label class="opt"><input type="radio" name="atxq7" value="0"> ก. QRTC นับเป็นรายได้ จึงไม่ลดภาษีที่นับได้</label><label class="opt"><input type="radio" name="atxq7" value="1"> ข. QRTC ได้รับยกเว้นจากการคำนวณ SBIE</label><label class="opt"><input type="radio" name="atxq7" value="2"> ค. QRTC ทำให้กลุ่มพ้นเกณฑ์ 750 ล้านยูโร</label><label class="opt"><input type="radio" name="atxq7" value="3"> ง. QRTC ลดภาษีที่นับได้แต่เพิ่มกำไรตามฐาน</label><div class="fb"></div></div>
+<div class="atx-q" data-ans="2" data-why="มาตรา 58 ให้รอบแรกยื่นภายใน 18 เดือนนับแต่วันสิ้นรอบ จึงครบกำหนด 30 มิ.ย. 2570 ส่วนเดือนธันวาคม 2570 เป็นกำหนดการแลกเปลี่ยน GIR ครั้งแรก (หัวข้อ 15.10)"><div class="lo">ข้อ 8 · LO5 · ประยุกต์</div><div>บริษัทในกรณีนำบทมีรอบบัญชีสิ้นสุด 31 ธ.ค. 2568 วันสุดท้ายของการยื่นแบบแสดงรายการและชำระภาษีส่วนเพิ่มคือวันใด</div><label class="opt"><input type="radio" name="atxq8" value="0"> ก. 31 พ.ค. 2569</label><label class="opt"><input type="radio" name="atxq8" value="1"> ข. 31 มี.ค. 2570</label><label class="opt"><input type="radio" name="atxq8" value="2"> ค. 30 มิ.ย. 2570</label><label class="opt"><input type="radio" name="atxq8" value="3"> ง. 31 ธ.ค. 2570</label><div class="fb"></div></div>
+</div>
+<div class="atx-pane" data-pane="prob" hidden>
+<details class="atx-d"><summary><b>คำนวณ 1 (แบบฝึกหัดข้อ 4)</b> · LO2 · ประยุกต์<br>บริษัท ก (หน่วยเดียวของกลุ่มในไทย) มีกำไรตามฐานภาษีส่วนเพิ่ม 600 ล้านบาท ภาษีที่นับได้ 48 ล้านบาท ค่าตอบแทนลูกจ้าง 200 ล้านบาท สินทรัพย์ที่มีตัวตน 1,000 ล้านบาท จงคำนวณภาษีส่วนเพิ่มสำหรับรอบบัญชี 2569</summary><p>ETR = 48 ÷ 600 = ร้อยละ 8 อัตราภาษีส่วนเพิ่มร้อยละ 7; SBIE ปี 2569 = 200 × 9.4% + 1,000 × 7.4% = 18.8 + 74 = 92.8; กำไรส่วนเกิน = 600 − 92.8 = 507.2; ภาษีส่วนเพิ่ม = 507.2 × 7% = 35.504 ล้านบาท</p></details>
+<details class="atx-d"><summary><b>คำนวณ 2 (แบบฝึกหัดข้อ 5)</b> · LO3 · วิเคราะห์<br>ใช้ตัวเลขตาราง 15.1 แต่ค่าปรับทางอาญาเป็น 40 ล้านบาท จัดทำตารางกระทบยอด ภ.ง.ด.50 กับฐานภาษีส่วนเพิ่ม</summary><p>แนวตอบสมมติว่ากำไรก่อนภาษียังเป็น 1,010 และสิ่งที่เปลี่ยนคือรายการบวกกลับ ภ.ง.ด.50: 1,010 − 850 − 30 + 40 = 170 ภาษี 34; ฐานภาษีส่วนเพิ่ม: 1,010 − 30 + 40 = 1,020 ภาษีที่นับได้ 34 + 20 = 54 ETR = 54 ÷ 1,020 = ร้อยละ 5.29 ผู้สอนควรชี้ว่าค่าปรับที่บวกกลับเพิ่มฐานทั้งสองด้าน และภาษีปีปัจจุบันที่เพิ่มทำให้ ETR สูงขึ้นเล็กน้อย</p></details>
+<details class="atx-d"><summary><b>บันทึกภาษี (แบบฝึกหัดข้อ 6)</b> · LO4, LO5 · สร้างสรรค์<br>เขียนบันทึกภาษีถึงคณะกรรมการบริษัท สยามคอมโพเนนท์ จำกัด เรื่องการเตรียมเปลี่ยนสิทธิ BOI เป็น QRTC</summary><p>ประเด็นที่ควรมี: (1) ภาษีส่วนเพิ่มปี 2568 81.92 ล้านบาท และแนวโน้มเพิ่มจนถึง 88.50 ล้านบาท (15.7.3) (2) ตัวอย่าง 15.3 ประโยชน์สุทธิ 68.08 เทียบ 150 ล้านบาท (3) ร่างพระราชบัญญัติ QRTC ยังไม่ประกาศใช้ ข้อเสนอต้องมีเงื่อนไข (4) ภาระงานยื่นแบบภายใน 30 มิ.ย. 2570</p></details>
+</div>
+<div class="atx-pane" data-pane="self" hidden><p>ทำเครื่องหมายเมื่อทำได้ตามหลักฐานที่ระบุ (บันทึกไว้ในเครื่องนี้เท่านั้น)</p>
+<label class="opt"><input type="checkbox" data-self="0"> <span><b>LO1 อธิบายเกณฑ์กลุ่มและกลไกสามทาง</b> (เข้าใจ) บอกได้ว่าเกณฑ์ 750 ล้านยูโรดูที่งบการเงินรวม และไทยเก็บตามมาตรา 52 ก่อนประเทศอื่น · ทบทวน หัวข้อ 15.4–15.5</span></label>
+<label class="opt"><input type="checkbox" data-self="1"> <span><b>LO2 คำนวณ ETR SBIE และภาษีส่วนเพิ่ม</b> (ประยุกต์) คำนวณตัวอย่าง 15.2 ได้ 81.92 ล้านบาท โดยใช้อัตรา SBIE ของปีให้ถูก · ทบทวน หัวข้อ 15.6–15.7</span></label>
+<label class="opt"><input type="checkbox" data-self="2"> <span><b>LO3 วิเคราะห์ความต่างระหว่าง ภ.ง.ด.50 กับฐานภาษีส่วนเพิ่ม</b> (วิเคราะห์) อธิบายได้ว่าเหตุใดฐาน 150 กับ 1,000 จึงต่างกัน · ทบทวน หัวข้อ 15.8</span></label>
+<label class="opt"><input type="checkbox" data-self="3"> <span><b>LO4 ประเมินผลต่อสิทธิ BOI และ QRTC</b> (ประเมิน) อธิบายได้ว่าเหตุใดประโยชน์ของสิทธิ BOI เหลือ 68.08 แต่ QRTC ให้ 150 ล้านบาท · ทบทวน หัวข้อ 15.9</span></label>
+<label class="opt"><input type="checkbox" data-self="4"> <span><b>LO5 จัดทำแผนการยื่นแบบรอบแรก</b> (สร้างสรรค์) เขียนลำดับงานและกำหนดยื่น 30 มิ.ย. 2570 ได้ครบ · ทบทวน หัวข้อ 15.10 และ 15.14.4</span></label>
+</div>
+<div class="atx-pane atx-g" data-pane="gloss" hidden><input type="search" id="atx-gs" placeholder="ค้นคำไทยหรืออังกฤษ"><div class="tbl"><table><thead><tr><th>ศัพท์ไทย</th><th>คำเต็มอังกฤษ</th><th>ความหมาย</th></tr></thead><tbody>
+<tr><td>ภาษีส่วนเพิ่ม</td><td>Top-up Tax</td><td>ภาษีที่เก็บเพิ่มจนภาระภาษีของกลุ่มในประเทศหนึ่งถึงร้อยละ 15</td></tr>
+<tr><td>กฎต่อต้านการกัดกร่อนฐานภาษีระดับโลก</td><td>Global Anti-Base Erosion Rules: GloBE</td><td>กฎต้นแบบของ OECD เรื่องภาษีขั้นต่ำ</td></tr>
+<tr><td>อัตราภาษีที่แท้จริง</td><td>Effective Tax Rate: ETR</td><td>ภาษีที่นับได้หารด้วยกำไรตามฐานภาษีส่วนเพิ่มรายประเทศ</td></tr>
+<tr><td>ส่วนที่ยอมให้หักออกตามเหตุแห่งสาระ</td><td>Substance-based Income Exclusion: SBIE</td><td>ส่วนของกำไรที่หักออกตามค่าตอบแทนลูกจ้างและสินทรัพย์ที่มีตัวตน</td></tr>
+<tr><td>ภาษีส่วนเพิ่มภายในประเทศ</td><td>Domestic Top-up Tax: DTT</td><td>ภาษีส่วนเพิ่มที่ไทยเก็บจากหน่วยในเครือในไทยตามมาตรา 52</td></tr>
+<tr><td>ภาษีส่วนเพิ่มภายในประเทศที่เป็นไปตามเกณฑ์</td><td>Qualified Domestic Minimum Top-up Tax: QDMTT</td><td>ภาษีส่วนเพิ่มภายในประเทศที่ OECD รับรองว่าเป็นไปตามเกณฑ์</td></tr>
+<tr><td>ภาษีส่วนเพิ่มต่างประเทศ</td><td>Income Inclusion Rule: IIR</td><td>ภาษีที่บริษัทแม่เสียแทนหน่วยในเครือต่างประเทศที่เสียภาษีต่ำ</td></tr>
+<tr><td>การปันส่วนภาษีส่วนเพิ่มคงเหลือ</td><td>Undertaxed Profits Rule: UTPR</td><td>การปันส่วนภาษีส่วนเพิ่มที่ยังไม่มีประเทศใดเก็บ</td></tr>
+<tr><td>เครดิตภาษีที่ขอคืนได้ที่เป็นไปตามเกณฑ์</td><td>Qualified Refundable Tax Credit: QRTC</td><td>เครดิตที่รัฐคืนเป็นเงินสดภายใน 4 ปี นับเป็นรายได้ตาม GloBE</td></tr>
+<tr><td>แบบรายงานข้อมูลภาษีส่วนเพิ่ม</td><td>GloBE Information Return: GIR</td><td>แบบมาตรฐานที่กลุ่มใช้รายงานการคำนวณทุกประเทศ</td></tr>
+<tr><td>สำนักงานคณะกรรมการส่งเสริมการลงทุน</td><td>Board of Investment: BOI</td><td>หน่วยงานที่ให้สิทธิประโยชน์ตามพระราชบัญญัติส่งเสริมการลงทุน</td></tr>
+</tbody></table></div></div>
+</section><script>(function(){var r=document.getElementById('atx-data');r.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){r.querySelectorAll('[data-tab]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});r.querySelectorAll('[data-pane]').forEach(function(p){p.hidden=p.getAttribute('data-pane')!==b.getAttribute('data-tab')})})});var qs=r.querySelectorAll('.atx-q'),done={};qs.forEach(function(q,i){q.querySelectorAll('input').forEach(function(inp){inp.addEventListener('change',function(){var ok=Number(inp.value)===Number(q.dataset.ans),fb=q.querySelector('.fb');fb.className='fb show '+(ok?'ok':'no');fb.textContent=(ok?'ถูกต้อง: ':'ยังไม่ถูก คำตอบคือ '+'กขคง'.charAt(q.dataset.ans)+': ')+q.dataset.why;done[i]=ok;var s=0;for(var k in done){if(done[k])s++}document.getElementById('atx-score').textContent=s+' / '+qs.length})})});var KEY='atx-self-ch15',st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}r.querySelectorAll('[data-self]').forEach(function(c){c.checked=!!st[c.dataset.self];c.addEventListener('change',function(){st[c.dataset.self]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}})});var gs=document.getElementById('atx-gs');if(gs)gs.addEventListener('input',function(){var t=gs.value.toLowerCase();r.querySelectorAll('[data-pane=gloss] tbody tr').forEach(function(tr){tr.style.display=tr.textContent.toLowerCase().indexOf(t)>-1?'':'none'})})})();</script>
+
+<footer><p><b>ที่มาของตัวเลขตั้งต้น:</b> ตาราง 15.1 และตัวอย่าง 15.1–15.3 ของบท (ฐาน 1,000 ภาษีที่นับได้ 50 ETR ร้อยละ 5 SBIE 180.80 ภาษีส่วนเพิ่ม 81.92; QRTC ETR ร้อยละ 17.4 ประโยชน์ 68.08 เทียบ 150) อัตรา SBIE ตามประกาศกระทรวงการคลังเกี่ยวกับภาษีส่วนเพิ่ม (ฉบับที่ 1)</p>
+<p><b>ข้อจำกัด:</b> แอปคำนวณกรณีหน่วยในเครือเดียวในไทย ไม่รวมภาษีส่วนเพิ่มปีก่อน การปรับฐานตามกฎกระทรวงที่ยังเป็นร่าง และทางผ่อนปรน (safe harbour)</p>
+<p>Dr.VIT & PD | TaxBiz Clear ใช้คู่กับตำราภาษีชั้นสูง บทที่ 15</p></footer>
+</main>
+<script>
+function r2(x){return Math.round(x*100)/100}
+const SBIE={2568:[9.6,7.6],2569:[9.4,7.4],2570:[9.2,7.2],2571:[9.0,7.0],2572:[8.2,6.6],2573:[7.4,6.2],2574:[6.6,5.8],2575:[5.8,5.4],2576:[5,5]};
+function sbieRate(year){return SBIE[Math.min(Math.max(year,2568),2576)]}
+// ใบงาน 2: ภาษีส่วนเพิ่ม (มาตรา 29-32 และ 35)
+function topup(t){
+  const deferred=t.recast?t.deferred*15/20:t.deferred;
+  const covered=t.current+deferred, etr=t.income>0?covered/t.income:0;
+  const [rp,ra]=sbieRate(t.year), sbie=r2(t.payroll*rp/100+t.assets*ra/100);
+  const excess=r2(Math.max(t.income-sbie,0)), rate=Math.max(0.15-etr,0);
+  return {deferred:r2(deferred),covered:r2(covered),etr,sbie,excess,rate,tax:r2(excess*rate)};
+}
+// ใบงาน 1: แบบจำลองห้าขั้น
+function fiveStep(rev,etrPct){
+  const n=rev.filter(x=>x>=750).length, inScope=n>=2;
+  return {inScope,count:n,below:etrPct<15};
+}
+// ใบงาน 3: BOI เทียบ QRTC (ตัวอย่าง 15.3)
+function compare(t){
+  const base={current:0,deferred:0,payroll:t.payroll,assets:t.assets,year:t.year};
+  const none=topup({...base,income:t.income,current:t.taxNoBoi});
+  const boi=topup({...base,income:t.income,current:t.coveredBoi});
+  const qrtc=topup({...base,income:t.income+t.qrtc,current:t.taxNoBoi});
+  return {none,boi,qrtc,
+    netNone:r2(t.taxNoBoi+none.tax), netBoi:r2(t.coveredBoi+boi.tax), netQrtc:r2(t.taxNoBoi+qrtc.tax-t.qrtc),
+    gainBoi:r2(t.taxNoBoi-(t.coveredBoi+boi.tax)), gainQrtc:r2(t.qrtc-qrtc.tax)};
+}
+if(typeof module!=='undefined') module.exports={topup,fiveStep,compare,sbieRate};
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=x=>(x*100).toLocaleString('th-TH',{maximumFractionDigits:2});
+const v=id=>Number($(id).value)||0;
+const yr=()=>Number($('y2').value);
+function w1(){const r=fiveStep([v('r1'),v('r2'),v('r3'),v('r4')],v('e1'));const role=document.querySelector('input[name=role]:checked').value;
+const g=(cls,no,t,s)=>'<div class="gate '+cls+'"><div class="dot">'+no+'</div><div><b>'+t+'</b><small>'+s+'</small></div></div>';
+let h=g(r.inScope?'pass':'stop',1,'เกณฑ์กลุ่ม',r.inScope?'ถึง 750 ล้านยูโร '+r.count+' จาก 4 รอบ อยู่ในบังคับมาตรา 26':'ถึงเกณฑ์เพียง '+r.count+' รอบ ไม่อยู่ในบังคับ');
+if(!r.inScope){$('g1').innerHTML=h+g('skip',2,'ตำแหน่งของไทย','ไม่ต้องพิจารณา')+g('skip',3,'ETR','ไม่ต้องพิจารณา')+g('skip',4,'ผู้เก็บ','ไม่ต้องพิจารณา')+g('skip',5,'การยื่น','ไม่มีหน้าที่');return}
+h+=g('pass',2,'ตำแหน่งของไทย',role==='upe'?'บริษัทแม่ลำดับสูงสุด ต้องดูภาษีส่วนเพิ่มต่างประเทศของบริษัทลูกด้วย (15.5.3)':'บริษัทลูก ไทยเก็บภาษีส่วนเพิ่มในประเทศจากหน่วยในไทย');
+h+=g(r.below?'stop':'pass',3,'ETR ของไทย',r.below?'ร้อยละ '+v('e1')+' ต่ำกว่าร้อยละ 15 มีภาษีส่วนเพิ่ม':'ถึงร้อยละ 15 ไม่มีภาษีส่วนเพิ่ม');
+h+=g(r.below?'pass':'skip',4,'ผู้เก็บ',r.below?'ไทยเก็บก่อนตามมาตรา 52 ประเทศบริษัทแม่ไม่เก็บซ้ำ (QDMTT Safe Harbour)':'ไม่มีภาษีให้เก็บ');
+h+=g('pass',5,'การยื่น','ยื่นแบบแจ้ง GIR และแบบแสดงรายการตามมาตรา 54 ถึง 58 แม้ไม่มีภาษีส่วนเพิ่ม');$('g1').innerHTML=h}
+function w2(){const r=topup({year:yr(),income:v('b2'),current:v('c2'),deferred:v('d2'),recast:$('rc2').checked,payroll:v('p2'),assets:v('a2')});const [rp,ra]=sbieRate(yr());
+$('t2').innerHTML='<tr><td>ภาษีรอการตัดบัญชีที่นับ</td><td class="n">'+fmt(r.deferred)+'</td></tr><tr><td>ภาษีที่นับได้</td><td class="n">'+fmt(r.covered)+'</td></tr><tr><td>ETR</td><td class="n">ร้อยละ '+pct(r.etr)+'</td></tr><tr><td>SBIE ('+rp+' / '+ra+')</td><td class="n">'+fmt(r.sbie)+'</td></tr><tr><td>กำไรส่วนเกิน</td><td class="n">'+fmt(r.excess)+'</td></tr><tr><td>อัตราภาษีส่วนเพิ่ม</td><td class="n">ร้อยละ '+pct(r.rate)+'</td></tr><tr class="total"><td>ภาษีส่วนเพิ่มในประเทศไทย</td><td class="n">'+fmt(r.tax)+'</td></tr>';
+$('v2').textContent=r.tax>0?'ไทยเก็บภาษีส่วนเพิ่ม '+fmt(r.tax)+' ล้านบาทตามมาตรา 52':'ETR ถึงร้อยละ 15 ไม่มีภาษีส่วนเพิ่ม แต่ยังต้องยื่นแบบ'}
+function w3(){const r=compare({year:yr(),income:v('b2'),payroll:v('p2'),assets:v('a2'),taxNoBoi:v('n3'),coveredBoi:v('k3'),qrtc:v('q3')});
+const row=(t,a,b,c)=>'<tr><td>'+t+'</td><td class="n">'+a+'</td><td class="n">'+b+'</td><td class="n">'+c+'</td></tr>';
+$('t3').innerHTML=row('ETR','ร้อยละ '+pct(r.none.etr),'ร้อยละ '+pct(r.boi.etr),'ร้อยละ '+pct(r.qrtc.etr))+row('ภาษีส่วนเพิ่ม',fmt(r.none.tax),fmt(r.boi.tax),fmt(r.qrtc.tax))+row('ภาระสุทธิหลังเงินที่รัฐคืน',fmt(r.netNone),fmt(r.netBoi),fmt(r.netQrtc))+'<tr class="total"><td>ประโยชน์ที่บริษัทได้จริง</td><td class="n">-</td><td class="n">'+fmt(r.gainBoi)+'</td><td class="n">'+fmt(r.gainQrtc)+'</td></tr>';
+$('v3').textContent='การยกเว้นภาษีให้ประโยชน์จริง '+fmt(r.gainBoi)+' ล้านบาท ส่วน QRTC ให้ '+fmt(r.gainQrtc)+' ล้านบาท ผลนี้ขึ้นกับร่างกฎหมายที่ยังไม่ประกาศใช้'}
+function w4(){let h='';[2568,2569,2570,2571,2572,2573,2574,2575,2576].forEach(y=>{const r=topup({year:y,income:v('b2'),current:v('c2'),deferred:v('d2'),recast:$('rc2').checked,payroll:v('p2'),assets:v('a2')});
+h+='<tr><td>'+(y===2576?'2576 เป็นต้นไป':y)+'</td><td class="n">'+fmt(r.sbie)+'</td><td class="n">'+fmt(r.excess)+'</td><td class="n">'+fmt(r.tax)+'</td></tr>'});$('t4').innerHTML=h}
+function all(){w1();w2();w3();w4()}
+document.querySelectorAll('input,select').forEach(i=>{i.addEventListener('input',all);i.addEventListener('change',all)});
+all();
+</script>
+</body></html>
