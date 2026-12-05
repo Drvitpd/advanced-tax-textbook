@@ -60,3 +60,23 @@ a.deepStrictEqual([r.exempt, r.tax], [true, 0]);
 r = L14.dividend({ amount: 20e6, share: 30, heldMonths: 36, statutoryPct: 20, actualPct: 10, taxedProfit: true, readActual: true });
 a.deepStrictEqual([r.exempt, r.tax], [false, 4e6]);
 console.log('ผ่านทุกข้อ');
+// บทที่ 12: ตรรกะอยู่ในต้นฉบับแอป (ระหว่าง function r2 กับ module.exports)
+{
+  const fs = require('fs'), path = require('path');
+  const h = fs.readFileSync(path.join(__dirname, '../src/ch12.html'), 'utf8');
+  const code = h.slice(h.indexOf('function r2('), h.indexOf("if(typeof module!=='undefined')"));
+  const L12 = new Function(code + 'return {classify,pp36,zeroRate,symmetric,lvg};')();
+  // ตัวอย่าง 12.3 และปรนัยข้อ 4
+  let p = L12.pp36(850000, 0.15, 'always', 0.07);
+  a.deepStrictEqual([p.base, p.vat, p.short], [1000000, 70000, 10500]);
+  a.strictEqual(L12.pp36(425000, 0.15, 'always', 0.07).vat, 35000);
+  a.strictEqual(L12.pp36(425000, 0.15, 'once', 0.07).vat, 34212.5);
+  a.strictEqual(L12.pp36(425000, 0.15, 'gross', 0.07).vat, 29750);
+  // ตัวอย่าง 12.1 12.2 12.5
+  a.strictEqual(L12.lvg(1200, 0.10, 0.07).vat, 92.4);
+  a.strictEqual(L12.zeroRate(500000, 0.6, 0.07).tax, 14000);
+  a.strictEqual(L12.symmetric(500000, 0.4, 0.07).diff, 21000);
+  // ปรนัยข้อ 3: ผู้ประกอบการจดทะเบียนซื้อบริการทางอิเล็กทรอนิกส์ อยู่ช่อง 6
+  a.strictEqual(L12.classify({ kind: 'service', provider: 'foreign', doneOrUsedTH: true, eService: true, buyerVat: true }).cell, 6);
+  console.log('บทที่ 12 ผ่าน');
+}
