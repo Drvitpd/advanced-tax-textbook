@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แอปบทที่ 14 ธุรกรรมระหว่างประเทศ อนุสัญญาภาษีซ้อน และราคาโอน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#15233a; --muted:#5a6678; --line:#d5dbe3;
+  --accent:#0d6466; --accent-soft:#e1efef; --gate:#a86a12; --gate-soft:#f7ecd9;
+  --ok:#2f7d32; --stop:#b3261e; --stop-soft:#f8e3e1;
+  --display:"Noto Serif Thai",Georgia,serif; --body:"Noto Sans Thai",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1620; --paper:#17212d; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2c3a4a;
+  --accent:#4fb8b4; --accent-soft:#163334; --gate:#e2a54a; --gate-soft:#3a2c14;
+  --ok:#74c27a; --stop:#f08a80; --stop-soft:#3c1d1b; color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.65;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:12px;background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:14px}
+.brand img{height:40px;width:auto;display:block}
+.brand .org{font-family:var(--display);font-weight:700;font-size:1.15rem;color:#15233a;border-left:2px solid #d5dbe3;padding-left:12px;line-height:1.2}
+header h1{font-family:var(--display);font-size:1.7rem;line-height:1.3;margin:0 0 6px;text-wrap:balance}
+header p{margin:0 0 10px;color:var(--muted);max-width:70ch}
+.note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--gate);padding:4px 10px;background:var(--gate-soft);border-radius:0 6px 6px 0}
+section.lab{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px}
+section.lab h2{font-family:var(--display);font-size:1.25rem;margin:0 0 4px}
+.lab-tag{font-size:.8rem;color:var(--accent);font-weight:700}
+.lab > p{margin:4px 0 14px;color:var(--muted);max-width:72ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 10px}
+legend{font-weight:700;font-size:.92rem;padding:0 4px}
+label.opt{display:flex;gap:8px;align-items:flex-start;padding:2px 0;cursor:pointer;font-size:.95rem}
+.gate{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px}
+.gate .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--muted)}
+.gate.pass{border-color:var(--ok)} .gate.pass .dot{background:var(--ok)}
+.gate.stop{border-color:var(--stop);background:var(--stop-soft)} .gate.stop .dot{background:var(--stop)}
+.gate.skip{opacity:.45}
+.gate b{display:block} .gate small{color:var(--muted)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:.95rem}
+.num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.num label{display:block;font-size:.85rem;color:var(--muted)}
+.num input{width:100%;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.82rem;color:var(--muted)}
+td.n,th.n{text-align:right}
+tr.total td{font-weight:700;border-top:2px solid var(--line)}
+select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+.mark{font-weight:700;white-space:nowrap}
+.mark.ok{color:var(--ok)} .mark.no{color:var(--stop)}
+button{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gate);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+textarea{width:100%;min-height:220px;font:inherit;font-size:.9rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.q{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.q .stem{font-weight:500;margin-bottom:6px}
+.q .lo{font-size:.78rem;color:var(--gate);font-weight:700}
+.q .fb{margin-top:6px;font-size:.92rem;padding:6px 10px;border-radius:6px;display:none}
+.q .fb.show{display:block}
+.q .fb.ok{background:var(--accent-soft)} .q .fb.no{background:var(--stop-soft)}
+.score{font-weight:700}
+footer{font-size:.85rem;color:var(--muted)}
+footer ul{padding-left:20px}
+.dim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.dim div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.88rem}
+.dim .pass{border-color:var(--ok)} .dim .fail{border-color:var(--stop);background:var(--stop-soft)} .dim .na{opacity:.6}
+.dim b{display:block}
+input[type=date]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%}
+.cols>div{min-width:0} fieldset{min-width:0} .num input{min-width:0}
+</style><style>.atx-nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;margin:0 0 4px}.atx-nav a{color:var(--accent,#0d6466);font-weight:700;text-decoration:none}.atx-nav a:hover{text-decoration:underline}main>*{min-width:0}.tbl,table{max-width:100%}.brand img{height:56px;max-width:100%}@media (max-width:480px){.brand img{height:44px}}</style>
+<script src="gate.js"></script>
+</head><body>
+<main>
+<nav class="atx-nav" aria-label="นำทาง"><a href="./">สารบัญแอปประจำเล่ม</a> · <a href="ch13.html">บทที่ 13</a> · <a href="ch15.html">บทที่ 15</a></nav>
+<header>
+  <div class="brand"><img src="brand/logo.png" alt="Dr.VIT & PD | TaxBiz Clear" data-atx-logo></div>
+  <h1>แอปบทที่ 14 ธุรกรรมระหว่างประเทศ อนุสัญญาภาษีซ้อน และราคาโอน</h1>
+  <p>แอปนี้ใช้คู่กับบทที่ 14 ฝึกปรับราคาโอนเข้าช่วงราคาตลาด ประเมินค่าบริการในเครือด้วยหลักทดสอบสามหลักฐาน คำนวณเบี้ยปรับและเงินเพิ่มเมื่อเจ้าพนักงานบวกกลับ คำนวณเครดิตภาษีต่างประเทศ และทดสอบการยกเว้นเงินปันผลจากต่างประเทศ ป้าย LO คือผลลัพธ์การเรียนรู้ (Learning Outcome: LO) ตามตาราง 14.0</p>
+  <p class="note">ตัวเลขในแอปเป็นข้อมูลจำลองตามตัวอย่างในบท ใช้เพื่อการสอน ห้ามนำข้อมูลผู้เสียภาษีหรือผู้ตอบจริงใส่แอปหรือ GenAI อัตราภาษีเงินได้นิติบุคคลร้อยละ 20 สถานะกฎหมาย ณ 4 ธันวาคม 2569</p>
+</header>
+
+<section class="lab"><span class="lab-tag">ใบงาน 1 · LO3 LO4</span><h2>ปรับราคาขายให้บริษัทในเครือเข้าช่วงราคาตลาด (หัวข้อ 14.5 และตัวอย่าง 14.1)</h2>
+<p>ประกาศอธิบดีกรมสรรพากรฉบับที่ 400 ข้อ 8 ให้ปรับเข้าจุดในช่วงที่สะท้อนสถานการณ์ของกรณีได้ดีที่สุด ไม่ได้กำหนดช่วงระหว่างควอไทล์หรือมัธยฐาน แอปจึงแสดงสองจุดเพื่อเทียบ ค่าตั้งต้นคือตัวอย่าง 14.1</p>
+<div class="cols"><div><fieldset><legend>ข้อมูลธุรกรรม</legend><div class="num">
+<label>ต้นทุนของสินค้าที่ขาย (บาท)<input id="p_c" type="number" value="300000000"></label><label>กำไรส่วนเพิ่มที่ตกลง (ร้อยละ)<input id="p_m" type="number" value="2" step="0.1"></label>
+<label>จุดต่ำสุดของช่วง (ร้อยละ)<input id="p_l" type="number" value="5" step="0.1"></label><label>จุดสูงสุดของช่วง (ร้อยละ)<input id="p_h" type="number" value="8" step="0.1"></label>
+<label>มัธยฐาน (ร้อยละ)<input id="p_d" type="number" value="6.5" step="0.1"></label></div></fieldset></div>
+<div><div class="tbl"><table id="t1"></table></div><div class="verdict" id="v1"></div></div></div>
+</section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 2 · LO5</span><h2>ค่าบริการในเครือตามหลักทดสอบสามหลักฐาน และภาระเมื่อเจ้าพนักงานบวกกลับ (ตาราง 14.5 ตัวอย่าง 14.2 และกรณี 14.13.3)</h2>
+<p>ส่วน ก ติ๊กหลักฐานที่บริษัทมี แล้วคำนวณส่วนที่พิสูจน์ได้ ค่าตั้งต้นคือตัวอย่าง 14.2 ส่วน ข คำนวณภาษี เบี้ยปรับ และเงินเพิ่มของสองรอบบัญชี ค่าตั้งต้นคือกรณีจากประสบการณ์ของผู้เขียน</p>
+<div class="cols"><div>
+<fieldset><legend>ก. หลักฐานของงานส่วนที่พิสูจน์</legend>
+<label class="opt"><input type="checkbox" id="e1" checked> 1 บริการเกิดจริง (รายงานงาน บันทึกเวลา อีเมลสั่งงานและส่งงาน)</label>
+<label class="opt"><input type="checkbox" id="e2" checked> 2 ผู้รับได้ประโยชน์ และไม่ซ้ำกับงานที่ทำเองหรืองานในค่าสิทธิ</label>
+<label class="opt"><input type="checkbox" id="e3" checked> 3 ราคาเทียบได้ (ฐานปันส่วนและการศึกษาเปรียบเทียบ)</label>
+<div class="num"><label>ค่าบริการที่จ่าย (บาท)<input id="s_p" type="number" value="36000000"></label><label>ต้นทุนงานที่มีหลักฐาน (บาท)<input id="s_v" type="number" value="20000000"></label>
+<label>กำไรส่วนเพิ่มที่การศึกษาสนับสนุน (ร้อยละ)<input id="s_m" type="number" value="6" step="0.1"></label></div></fieldset>
+</div><div><div class="tbl"><table id="t2a"></table></div><div class="verdict" id="v2a"></div></div></div>
+<div class="cols" style="margin-top:14px"><div>
+<fieldset><legend>ข. ภาระเมื่อเจ้าพนักงานบวกกลับ</legend><div class="num">
+<label>บวกกลับ รอบบัญชีปีที่ 1 (บาท)<input id="q_1" type="number" value="15000000"></label><label>เดือนที่คิดเงินเพิ่ม ปีที่ 1<input id="q_m1" type="number" value="28"></label>
+<label>บวกกลับ รอบบัญชีปีที่ 2 (บาท)<input id="q_2" type="number" value="15000000"></label><label>เดือนที่คิดเงินเพิ่ม ปีที่ 2<input id="q_m2" type="number" value="16"></label>
+<label>เบี้ยปรับหลังลด (ร้อยละของเบี้ยปรับหนึ่งเท่า ไม่ต่ำกว่า 50)<input id="q_p" type="number" value="50" min="50" max="100"></label></div></fieldset>
+</div><div><div class="tbl"><table id="t2b"></table></div><div class="verdict" id="v2b"></div></div></div>
+</section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 3 · LO3</span><h2>เครดิตภาษีต่างประเทศและเพดานเครดิต (หัวข้อ 14.8 และตัวอย่าง 14.3)</h2>
+<p>เพดานเครดิตคือภาษีไทยของเงินได้นั้น และคำนวณแยกรายประเทศตามประกาศอธิบดีฯ ฉบับที่ 65 ข้อ 3 ค่าตั้งต้นคือกรณี ก ของตัวอย่าง 14.3 ลองเปลี่ยนรายจ่ายเป็น 6,000,000 บาทเพื่อดูกรณี ข</p>
+<div class="cols"><div><fieldset><legend>เงินได้จากต่างประเทศ</legend><div class="num">
+<label>เงินได้ (บาท)<input id="f_i" type="number" value="10000000"></label><label>ภาษีที่ต่างประเทศหัก (ร้อยละ)<input id="f_r" type="number" value="10" step="0.1"></label>
+<label>รายจ่ายที่เกี่ยวกับเงินได้นี้ (บาท)<input id="f_e" type="number" value="4000000"></label></div></fieldset></div>
+<div><div class="tbl"><table id="t3"></table></div><div class="verdict" id="v3"></div></div></div>
+</section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 4 · LO3</span><h2>เงินปันผลจากบริษัทต่างประเทศตามมาตรา 5 วีสติ (ตัวอย่าง 14.4)</h2>
+<p>เงื่อนไขข้อ (1) ถือหุ้นไม่น้อยกว่าร้อยละ 25 มาไม่น้อยกว่าหกเดือน เงื่อนไขข้อ (2) กำไรที่นำมาจ่ายเสียภาษีในอัตราไม่ต่ำกว่าร้อยละ 15 กรมสรรพากรทดสอบด้วยอัตราตามกฎหมายของประเทศผู้จ่าย (กค 0706(กม.06)/2972) ค่าตั้งต้นคือตัวอย่าง 14.4</p>
+<div class="cols"><div><fieldset><legend>ข้อมูลเงินปันผล</legend><div class="num">
+<label>เงินปันผล (บาท)<input id="d_a" type="number" value="20000000"></label><label>สัดส่วนถือหุ้น (ร้อยละ)<input id="d_s" type="number" value="30"></label>
+<label>ถือมาแล้ว (เดือน)<input id="d_h" type="number" value="36"></label><label>อัตราตามกฎหมายของประเทศผู้จ่าย (ร้อยละ)<input id="d_l" type="number" value="20"></label>
+<label>อัตราที่เสียจริงหลังสิทธิประโยชน์ (ร้อยละ)<input id="d_x" type="number" value="10"></label></div>
+<label class="opt"><input type="checkbox" id="d_t" checked> กำไรที่นำมาจ่ายได้เสียภาษีจริง (ไม่ใช่กำไรที่ไม่ได้เสียภาษีตามโครงสร้างการยื่นภาษี กค 0702/6284)</label>
+<label class="opt"><input type="checkbox" id="d_r"> เปรียบเทียบ: ทดสอบด้วยอัตราที่เสียจริง (ผู้เขียนเห็นว่าไม่ควรอ่านแบบนี้)</label></fieldset></div>
+<div><div id="d_out"></div><div class="verdict" id="v4"></div></div></div>
+</section>
+
+<style>
+.atx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.atx-tabs button{background:transparent;color:var(--accent);border:1px solid var(--accent);font-weight:700;padding:6px 12px;border-radius:999px}
+.atx-tabs button[aria-selected=true]{background:var(--accent);color:#fff}
+.atx-pane[hidden]{display:none}
+.atx-q{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.atx-q .lo{font-size:.78rem;color:var(--gate);font-weight:700}
+.atx-q .stem{font-weight:500;margin:2px 0 6px}
+.atx-q label{display:flex;gap:8px;align-items:flex-start;padding:3px 6px;border-radius:6px;cursor:pointer}
+.atx-q label.ok{background:var(--accent-soft)} .atx-q label.no{background:var(--stop-soft)}
+.atx-q .fb{margin-top:6px;font-size:.92rem;padding:6px 10px;border-radius:6px;background:var(--accent-soft)}
+.atx-q .fb.no{background:var(--stop-soft)}
+.atx-score{font-weight:700;margin:6px 0}
+.atx-sc{width:100%;border-collapse:collapse;font-size:.92rem}
+.atx-sc td,.atx-sc th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.atx-gl input{width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);margin-bottom:8px}
+.atx-gl dl{margin:0} .atx-gl dt{font-weight:700;margin-top:10px} .atx-gl dt small{color:var(--muted);font-weight:500}
+.atx-gl dd{margin:2px 0 0 0;color:var(--ink)}
+details.atx-ans{margin-top:8px} details.atx-ans summary{cursor:pointer;color:var(--accent);font-weight:700}
+details.atx-ans div{margin-top:6px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
+</style>
+<section class="lab" id="atx-data-sec"><span class="lab-tag">ทบทวนท้ายบท</span><h2>แบบทดสอบ โจทย์ ประเมินตนเอง และอภิธานศัพท์ของบทที่ 14</h2><div class="atx-tabs" role="tablist"><button type="button" data-p="atx-p1" aria-selected="true">แบบทดสอบ</button><button type="button" data-p="atx-p2" aria-selected="false">โจทย์และแนวตอบ</button><button type="button" data-p="atx-p3" aria-selected="false">ประเมินตนเอง</button><button type="button" data-p="atx-p4" aria-selected="false">อภิธานศัพท์</button></div><div class="atx-pane" id="atx-p1"><p>เลือกคำตอบแล้วแอปแสดงเฉลยและเหตุผลทันที ข้อสอบชุดนี้ตรงกับแบบฝึกหัดปรนัยในเล่ม ควรทำในเล่มให้ครบก่อน</p><div id="atx-quiz"></div><p class="atx-score" id="atx-score" aria-live="polite"></p><button type="button" class="ghost" id="atx-reset">เริ่มทำใหม่</button></div><div class="atx-pane" id="atx-p2" hidden><p>โจทย์คำนวณ อัตนัย และบันทึกภาษีจากเล่ม กดเปิดแนวตอบหลังทำเสร็จ</p><div id="atx-prob"></div></div><div class="atx-pane" id="atx-p3" hidden><p>ติ๊กผลลัพธ์การเรียนรู้ที่ทำได้แล้ว ค่าที่ติ๊กเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น</p><div id="atx-sc"></div><p class="atx-score" id="atx-scp"></p></div><div class="atx-pane atx-gl" id="atx-p4" hidden><input id="atx-gq" type="search" placeholder="ค้นศัพท์ไทยหรืออังกฤษ" aria-label="ค้นศัพท์"><dl id="atx-gl"></dl></div></section>
+<script type="application/json" id="atx-data">{"chapter": 14, "title": "ธุรกรรมระหว่างประเทศ อนุสัญญาภาษีซ้อน และราคาโอน", "doc": "https://claude.ai/artifact/GLpSvECV3CoZEKvJdrvem6", "quiz": [{"no": 1, "lo": "LO1", "level": "จำ", "q": "เกณฑ์รายได้รวมของกลุ่มกิจการที่ต้องจัดทำรายงานข้อมูลรายประเทศคือเท่าใด", "opts": ["1,000 ล้านบาท", "15,000 ล้านบาท", "28,000 ล้านบาท", "50,000 ล้านบาท"], "ans": 2, "why": "ประกาศอธิบดีกรมสรรพากรฉบับที่ 408 แก้ไขโดยฉบับที่ 419 ให้กลุ่มกิจการที่มีรายได้รวมปีก่อนไม่ต่ำกว่า 28,000 ล้านบาทจัดทำรายงานข้อมูลรายประเทศ ยื่นพร้อม ภ.ง.ด.50 (หัวข้อ 14.6)"}, {"no": 2, "lo": "LO1", "level": "จำ", "q": "เมื่อได้รับหนังสือแจ้งความครั้งแรกให้ส่งเอกสารราคาโอนระดับกิจการ บริษัทต้องส่งภายในกี่วัน", "opts": ["60 วัน", "90 วัน", "150 วัน", "180 วัน"], "ans": 3, "why": "มาตรา 71 ตรี วรรคสอง ให้ส่งเอกสารภายใน 180 วันเมื่อได้รับหนังสือแจ้งความครั้งแรก ครั้งต่อไป 60 วัน ขยายได้ไม่เกิน 120 วัน ส่วน 150 วันคือกำหนดยื่นแบบรายงานประจำปี (หัวข้อ 14.6)"}, {"no": 3, "lo": "LO2", "level": "เข้าใจ", "q": "ข้อเท็จจริงใดทำให้บริษัทต่างประเทศมีสถานประกอบการถาวรด้านบริการตามแนวหนังสือตอบข้อหารือ กค 0702/9406", "opts": ["ลงโฆษณาสินค้าในสื่อออนไลน์ของไทย", "ส่งพนักงานมาทำงานในไทยเกินหกเดือนในสิบสองเดือน", "เปิดบัญชีเงินฝากกับธนาคารพาณิชย์ในไทย", "ขายสินค้าให้ผู้ซื้อในไทยผ่านเว็บไซต์ของตน"], "ans": 1, "why": "หนังสือตอบข้อหารือ กค 0702/9406 วินิจฉัยว่าการส่งพนักงานมาทำงานในไทยเกินหกเดือนในรอบสิบสองเดือนทำให้มีสถานประกอบการถาวรด้านบริการ ตัวเลือกอื่นไม่มีบุคคลหรือสถานที่ประกอบธุรกิจในไทย (หัวข้อ 14.4)"}, {"no": 4, "lo": "LO2", "level": "เข้าใจ", "q": "ตัวแทนในไทยจะทำให้บริษัทต่างประเทศมีสถานประกอบการถาวรเมื่อใด", "opts": ["ใช้อำนาจทำสัญญาในนามบริษัทต่างประเทศเป็นปกติวิสัย", "รับค่านายหน้าเป็นอัตราร้อยละของยอดขาย", "เก็บตัวอย่างสินค้าไว้ให้ลูกค้าตรวจดู", "แปลเอกสารการค้าให้บริษัทต่างประเทศ"], "ans": 0, "why": "ตัวแทนที่ใช้อำนาจทำสัญญาในนามบริษัทต่างประเทศเป็นปกติวิสัยทำให้มีสถานประกอบการถาวรผ่านตัวแทนตามข้อ 5 ของอนุสัญญา ส่วนการเก็บตัวอย่างสินค้า การแปลเอกสาร หรือการรับค่านายหน้า ไม่ได้ทำให้เกิดสถานประกอบการถาวรด้วยตัวเอง (หัวข้อ 14.4)"}, {"no": 5, "lo": "LO3", "level": "ประยุกต์ใช้", "q": "บริษัทขายสินค้าต้นทุน 200,000,000 บาท ให้บริษัทในเครือที่ราคาทุนบวกร้อยละ 2 มัธยฐานของกลุ่มเปรียบเทียบคือร้อยละ 6 ถ้าปรับเข้ามัธยฐาน ภาษีเพิ่มเท่าใด", "opts": ["800,000 บาท", "1,200,000 บาท", "1,600,000 บาท", "2,400,000 บาท"], "ans": 2, "why": "ราคาตลาดที่มัธยฐาน 200,000,000 × 1.06 = 212,000,000 บาท ราคาที่ตกลง 204,000,000 บาท ปรับเพิ่ม 8,000,000 บาท ภาษีร้อยละ 20 เท่ากับ 1,600,000 บาท ทั้งนี้ประกาศฉบับที่ 400 ข้อ 8 ไม่ได้บังคับให้ปรับเข้ามัธยฐาน (หัวข้อ 14.5 และตัวอย่าง 14.1)"}, {"no": 6, "lo": "LO4", "level": "วิเคราะห์", "q": "ข้อใดแยกมาตรา 65 ทวิ (4) กับมาตรา 71 ทวิ ได้ถูกต้อง", "opts": ["มาตรา 65 ทวิ (4) ใช้กับบริษัทในเครือ ส่วนมาตรา 71 ทวิ ใช้กับคู่สัญญาทุกราย", "ทั้งสองมาตราปรับได้เฉพาะรายได้ แต่มาตรา 71 ทวิ ต้องมีแบบรายงาน", "มาตรา 71 ทวิ ใช้เฉพาะธุรกรรมกับต่างประเทศ ส่วนมาตรา 65 ทวิ (4) ใช้ในประเทศ", "มาตรา 65 ทวิ (4) ปรับได้ด้านรายได้ ส่วนมาตรา 71 ทวิ ปรับได้ทั้งรายได้และรายจ่าย"], "ans": 3, "why": "มาตรา 65 ทวิ (4) ให้เจ้าพนักงานกำหนดราคาตลาดด้านรายได้ของผู้โอนหรือผู้ให้บริการ ส่วนมาตรา 71 ทวิ ใช้กับนิติบุคคลที่มีความสัมพันธ์กัน ทั้งในและต่างประเทศ และปรับได้ทั้งรายได้และรายจ่าย (หลักสองทางของราคาตลาด หัวข้อ 14.5)"}, {"no": 7, "lo": "LO5", "level": "ประเมินค่า", "q": "บริษัทมีสัญญาและใบแจ้งหนี้ค่าบริการบริหาร แต่ไม่มีรายงานผลงานหรือบันทึกการประชุม หลักฐานใดที่ขาดและมีน้ำหนักมากที่สุดตามหลักทดสอบสามหลักฐาน", "opts": ["หลักฐานว่าบริการเกิดขึ้นจริงและบริษัทไทยได้ประโยชน์", "หลักฐานว่าผู้ให้บริการจดทะเบียนในประเทศคู่สัญญา", "หลักฐานว่าบริษัทหักภาษี ณ ที่จ่ายและนำส่งครบ", "หลักฐานว่าคณะกรรมการบริษัทอนุมัติสัญญา"], "ans": 0, "why": "หลักฐานข้อ 1 และ 2 ของตาราง 14.5 คือบริการเกิดจริงและผู้รับได้ประโยชน์ สัญญาและใบแจ้งหนี้พิสูจน์ได้เพียงว่าผู้ให้บริการเรียกเก็บเงิน ไม่ได้พิสูจน์ว่ามีงานที่บริษัทไทยนำไปใช้ (หัวข้อ 14.7 และกรณี 14.13.3)"}, {"no": 8, "lo": "LO6", "level": "สร้างสรรค์", "q": "บันทึกภาษีเรื่องธุรกรรมข้ามพรมแดนควรเรียงการวิเคราะห์ตามลำดับใด", "opts": ["ขนาดของกำไร สิทธิเก็บภาษี การขจัดภาษีซ้อน", "สิทธิเก็บภาษี ขนาดของกำไร การขจัดภาษีซ้อน", "การขจัดภาษีซ้อน สิทธิเก็บภาษี ขนาดของกำไร", "สิทธิเก็บภาษี การขจัดภาษีซ้อน ขนาดของกำไร"], "ans": 1, "why": "แบบจำลองสามคำถามของกำไรข้ามพรมแดนเรียงตามลำดับ เพราะคำตอบข้อหลังขึ้นกับข้อก่อน ต้องรู้ก่อนว่าไทยมีสิทธิเก็บภาษี จึงวัดขนาดกำไรที่ควรอยู่ในไทย แล้วจึงขจัดภาษีซ้อน (หัวข้อ 14.9)"}], "problems": [{"no": "โจทย์คำนวณ 1", "lo": "LO3", "level": "ประยุกต์ใช้", "q": "บริษัทขายสินค้าต้นทุน 50,000,000 บาท ให้บริษัทในเครือที่ราคาทุนบวกร้อยละ 1 การศึกษาเปรียบเทียบได้ช่วงของกำไรส่วนเพิ่มร้อยละ 4.0 ถึง 7.0 และมัธยฐานร้อยละ 5.5 จงคำนวณรายได้ที่ปรับเพิ่มและภาษีเพิ่ม ทั้งกรณีปรับเข้าจุดต่ำสุดของช่วงและกรณีปรับเข้ามัธยฐาน", "guidance": "ราคาที่ตกลง 50,000,000 × 1.01 = 50,500,000 บาท จุดต่ำสุดของช่วงร้อยละ 4.0 ได้ราคาตลาด 52,000,000 บาท ปรับเพิ่ม 1,500,000 บาท ภาษีร้อยละ 20 เท่ากับ 300,000 บาท มัธยฐานร้อยละ 5.5 ได้ 52,750,000 บาท ปรับเพิ่ม 2,250,000 บาท ภาษี 450,000 บาท ประกาศฉบับที่ 400 ข้อ 8 ให้ปรับเข้าจุดที่สะท้อนสถานการณ์ของกรณีได้ดีที่สุด จึงต้องให้เหตุผลประกอบจุดที่เลือก (ใช้ใบงาน 1 ตรวจคำตอบได้)"}, {"no": "โจทย์คำนวณ 2", "lo": "LO3", "level": "ประยุกต์ใช้", "q": "บริษัทได้รับค่าสิทธิจากต่างประเทศ 8,000,000 บาท ผู้จ่ายหักภาษีร้อยละ 15 รายจ่ายที่เกี่ยวกับเงินได้นี้ 3,000,000 บาท จงคำนวณภาษีไทยของเงินได้นี้ เครดิตที่ใช้ได้ และภาษีต่างประเทศส่วนที่เกินเครดิต", "guidance": "ภาษีต่างประเทศ 8,000,000 × ร้อยละ 15 = 1,200,000 บาท กำไรสุทธิจากเงินได้นี้ 5,000,000 บาท ภาษีไทยร้อยละ 20 เท่ากับ 1,000,000 บาท ซึ่งเป็นเพดานเครดิต เครดิตที่ใช้ได้ 1,000,000 บาท ภาษีต่างประเทศส่วนที่เกิน 200,000 บาท ใช้เครดิตไม่ได้ แต่หักเป็นรายจ่ายได้ตามแนวหนังสือตอบข้อหารือ กค 0702/8746 (ตัวอย่าง 14.3 ใช้ใบงาน 3 ตรวจคำตอบได้)"}, {"no": "อัตนัย 1", "lo": "LO4", "level": "วิเคราะห์", "q": "บริษัท ก ขายที่ดินให้บริษัท ข ต่ำกว่าราคาตลาด ผู้ถือหุ้นกลุ่มเดียวกันถือหุ้นทั้งสองบริษัทรวมกันร้อยละ 60 จงวิเคราะห์ว่าเจ้าพนักงานใช้มาตรา 65 ทวิ (4) หรือมาตรา 71 ทวิ ได้หรือไม่ ผลต่อบริษัท ข ต่างกันอย่างไร และบริษัท ก มีหน้าที่ยื่นแบบรายงานประจำปีหรือไม่", "guidance": "มาตรา 65 ทวิ (4) ใช้ได้ถ้าบริษัท ก ไม่มีเหตุอันสมควร แต่ปรับได้เฉพาะรายได้ของบริษัท ก ส่วนมาตรา 71 ทวิ ใช้ได้เพราะผู้ถือหุ้นกลุ่มเดียวกันถือหุ้นไม่น้อยกว่าร้อยละ 50 ตามแนวหนังสือตอบข้อหารือ กค 0702/3356 และให้ปรับต้นทุนของบริษัท ข ให้สอดคล้องกัน บริษัท ก มีหน้าที่ยื่นแบบรายงานประจำปีเมื่อเข้าเกณฑ์รายได้ตามกฎกระทรวงฉบับที่ 370"}, {"no": "อัตนัย 2", "lo": "LO5", "level": "ประเมินค่า", "q": "จงประเมินหลักฐานของบริษัทในตัวอย่าง 14.2 ด้วยหลักทดสอบสามหลักฐาน และเสนอหลักฐานที่บริษัทควรจัดเก็บเพิ่มเพื่อให้ค่าบริการส่วนที่เหลือหักเป็นรายจ่ายได้", "guidance": "ส่วน 20,000,000 บาท มีหลักฐานครบ ส่วน 5,000,000 บาท เป็นงานรายงานต่อผู้ถือหุ้นซึ่งไม่ให้ประโยชน์แก่บริษัทไทย ส่วนที่เหลือไม่มีหลักฐานการเกิดบริการ บริษัทควรเก็บรายงานผลงาน ชั่วโมงงาน บันทึกการประชุม และเกณฑ์ปันส่วนต้นทุน (ใช้ใบงาน 2 ตรวจตัวเลขได้)"}, {"no": "บันทึกภาษี", "lo": "LO6", "level": "สร้างสรรค์", "q": "เขียนบันทึกภาษีความยาวไม่เกินสองหน้าถึงคณะกรรมการบริษัท ไทยพรีซิชั่นพาร์ท จำกัด ตอบสามคำถามของกำไรข้ามพรมแดนสำหรับธุรกรรมทั้งห้ารายการ และเสนอแผนจัดทำเอกสารราคาโอนสำหรับรอบบัญชีถัดไป", "guidance": "เรียงแต่ละธุรกรรมตามสามคำถาม: สิทธิเก็บภาษี ขนาดของกำไร และการขจัดภาษีซ้อน ใช้ผลจากหัวข้อ 14.14.1 และตัวอย่าง 14.1 ถึง 14.4 เป็นตัวเลข แล้ววางแผนเอกสาร ได้แก่ ทะเบียนนิติบุคคลที่มีความสัมพันธ์กัน แบบรายงานประจำปีภายใน 150 วัน Local File ที่ส่งได้ภายใน 180 วันเมื่อได้รับหนังสือแจ้งความครั้งแรก หลักฐานค่าบริการตามตาราง 14.5 และการพิจารณา APA สำหรับธุรกรรมมูลค่าสูง (เช็กลิสต์ใน 14.14.5)"}], "selfcheck": [{"lo": "LO1 ระบุตัวบท กฎหมายลำดับรอง เกณฑ์มูลค่า และกำหนดเวลาเรื่องราคาโอนและอนุสัญญาภาษีซ้อน", "level": "จำ", "evidence": "ปรนัยข้อ 1–2", "goto": "หัวข้อ 14.3, 14.6"}, {"lo": "LO2 อธิบายเงื่อนไขที่ทำให้บริษัทต่างประเทศมีสถานประกอบการถาวรหรือกระทำกิจการในไทย", "level": "เข้าใจ", "evidence": "ปรนัยข้อ 3–4", "goto": "หัวข้อ 14.4"}, {"lo": "LO3 คำนวณการปรับปรุงราคาโอน เครดิตภาษีต่างประเทศ และภาษีของเงินปันผลจากต่างประเทศ", "level": "ประยุกต์ใช้", "evidence": "ปรนัยข้อ 5 · โจทย์คำนวณข้อ 1–2", "goto": "หัวข้อ 14.8, 14.10"}, {"lo": "LO4 แยกการปรับตามมาตรา 65 ทวิ (4) กับมาตรา 71 ทวิ และแยกชุดกฎหมายปรับปรุงราคาออกจากชุดหน้าที่รายงาน", "level": "วิเคราะห์", "evidence": "ปรนัยข้อ 6 · อัตนัยข้อ 1", "goto": "หัวข้อ 14.5, 14.6, 14.11"}, {"lo": "LO5 ประเมินหลักฐานของค่าบริการและค่าสิทธิในเครือด้วยหลักทดสอบสามหลักฐาน", "level": "ประเมินค่า", "evidence": "ปรนัยข้อ 7 · อัตนัยข้อ 2", "goto": "หัวข้อ 14.7, 14.12"}, {"lo": "LO6 เขียนบันทึกภาษี (Tax Memo) ที่ตอบสามคำถามของกำไรข้ามพรมแดนและวางแผนเอกสารราคาโอน", "level": "สร้างสรรค์", "evidence": "ปรนัยข้อ 8 · บันทึกภาษี", "goto": "หัวข้อ 14.9, 14.13"}], "glossary": [{"th": "สถานประกอบการถาวร", "en": "Permanent Establishment: PE", "def": "สถานที่หรือบุคคลในไทยที่ทำให้กำไรจากธุรกิจของบริษัทต่างประเทศเสียภาษีในไทย", "where": "14.4"}, {"th": "ราคาโอน", "en": "Transfer Pricing", "def": "ราคาธุรกรรมระหว่างกิจการในเครือ", "where": "14.5"}, {"th": "หลักราคาตลาด", "en": "Arm's Length Principle", "def": "หลักว่าราคาในเครือต้องเท่าราคาที่ผู้ไม่มีความสัมพันธ์กันตกลง", "where": "14.5"}, {"th": "นิติบุคคลที่มีความสัมพันธ์กัน", "en": "Related Juristic Persons", "def": "นิติบุคคลที่ถือหุ้นหรือควบคุมกันตามมาตรา 71 ทวิ", "where": "14.5"}, {"th": "แบบรายงานประจำปี", "en": "Disclosure Form", "def": "แบบรายงานธุรกรรมกับนิติบุคคลที่มีความสัมพันธ์กันตามมาตรา 71 ตรี", "where": "14.6"}, {"th": "เอกสารราคาโอนระดับกิจการ", "en": "Local File", "def": "เอกสารแสดงวิธีกำหนดราคาของกิจการในไทย", "where": "14.6"}, {"th": "รายงานข้อมูลรายประเทศ", "en": "Country-by-Country Report: CbCR", "def": "รายงานรายได้ ภาษี และกิจกรรมของกลุ่มแยกตามประเทศ", "where": "14.6"}, {"th": "อนุสัญญาพหุภาคี", "en": "Multilateral Instrument: MLI", "def": "อนุสัญญาที่แก้ไขอนุสัญญาภาษีซ้อนหลายฉบับพร้อมกัน", "where": "14.2 14.4"}, {"th": "หลักทดสอบวัตถุประสงค์หลัก", "en": "Principal Purpose Test: PPT", "def": "หลักปฏิเสธสิทธิตามอนุสัญญาเมื่อวัตถุประสงค์หลักคือประโยชน์ทางภาษี", "where": "14.4"}, {"th": "วิธีการตกลงร่วมกัน", "en": "Mutual Agreement Procedure: MAP", "def": "กระบวนการที่เจ้าหน้าที่สองประเทศเจรจาแก้ภาษีซ้อน", "where": "14.8"}, {"th": "ข้อตกลงการกำหนดราคาเป็นการล่วงหน้า", "en": "Advance Pricing Arrangement: APA", "def": "ข้อตกลงวิธีกำหนดราคาก่อนเกิดธุรกรรม", "where": "14.8"}, {"th": "เครดิตภาษีต่างประเทศ", "en": "Foreign Tax Credit", "def": "การนำภาษีที่เสียในต่างประเทศมาหักจากภาษีไทย", "where": "14.8 14.10"}, {"th": "การปรับที่สอดคล้องกัน", "en": "Corresponding Adjustment", "def": "การที่อีกประเทศลดกำไรตามจำนวนที่ไทยปรับเพิ่ม", "where": "14.8"}, {"th": "บันทึกภาษี", "en": "Tax Memo", "def": "บันทึกวิเคราะห์ประเด็นภาษีพร้อมข้อเสนอ", "where": "14.14"}], "cases_extra": []}</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('atx-data').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L='กขคง';
+// tabs
+const tabs=[...document.querySelectorAll('.atx-tabs button')];
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.p).hidden=x!==b;});}));
+// quiz
+let answered=0,correct=0;
+$('atx-quiz').innerHTML=D.quiz.map((q,i)=>'<div class="atx-q" data-i="'+i+'"><span class="lo">ข้อ '+q.no+' · '+q.lo+' · '+esc(q.level)+'</span><div class="stem">'+esc(q.q)+'</div>'+
+ q.opts.map((o,j)=>'<label><input type="radio" name="atxq'+i+'" value="'+j+'"> '+L[j]+'. '+esc(o)+'</label>').join('')+'<div class="fb" hidden></div></div>').join('');
+document.querySelectorAll('.atx-q').forEach(box=>{
+ box.addEventListener('change',e=>{
+  const q=D.quiz[+box.dataset.i], j=+e.target.value, fb=box.querySelector('.fb');
+  if(box.dataset.done) return; box.dataset.done=1; answered++; if(j===q.ans) correct++;
+  box.querySelectorAll('input').forEach(x=>x.disabled=true);
+  box.querySelectorAll('label')[q.ans].classList.add('ok'); if(j!==q.ans) box.querySelectorAll('label')[j].classList.add('no');
+  fb.hidden=false; fb.className='fb'+(j===q.ans?'':' no');
+  fb.innerHTML='<b>'+(j===q.ans?'ถูกต้อง':'ยังไม่ถูก คำตอบคือ '+L[q.ans])+'</b> '+esc(q.why);
+  $('atx-score').textContent='ตอบแล้ว '+answered+' จาก '+D.quiz.length+' ข้อ ถูก '+correct+' ข้อ'+(answered===D.quiz.length?' (ร้อยละ '+Math.round(100*correct/D.quiz.length)+')':'');
+ });});
+$('atx-reset').addEventListener('click',()=>{answered=0;correct=0;document.querySelectorAll('.atx-q').forEach(b=>{delete b.dataset.done;b.querySelectorAll('input').forEach(x=>{x.disabled=false;x.checked=false});b.querySelectorAll('label').forEach(l=>l.className='');b.querySelector('.fb').hidden=true;});$('atx-score').textContent='';});
+// problems
+if($('atx-prob')) $('atx-prob').innerHTML=(D.problems||[]).map(p=>'<div class="atx-q"><span class="lo">'+esc(p.no)+' · '+esc(p.lo)+' · '+esc(p.level)+'</span><div class="stem">'+esc(p.q)+'</div><details class="atx-ans"><summary>เปิดแนวตอบ</summary><div>'+esc(p.guidance)+'</div></details></div>').join('');
+// self-check
+if($('atx-sc')){const KEY='atx-sc-ch'+D.chapter; let st={}; try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+$('atx-sc').innerHTML='<table class="atx-sc"><thead><tr><th>ทำได้แล้ว</th><th>ผลลัพธ์การเรียนรู้</th><th>ระดับ</th><th>หลักฐาน</th><th>ทบทวนที่</th></tr></thead><tbody>'+
+ D.selfcheck.map((s,i)=>'<tr><td><input type="checkbox" data-i="'+i+'"'+(st[i]?' checked':'')+' aria-label="ทำได้แล้ว"></td><td>'+esc(s.lo)+'</td><td>'+esc(s.level)+'</td><td>'+esc(s.evidence)+'</td><td>'+esc(s.goto)+'</td></tr>').join('')+'</tbody></table>';
+const scUpd=()=>{const n=Object.values(st).filter(Boolean).length;$('atx-scp').textContent='ทำได้แล้ว '+n+' จาก '+D.selfcheck.length+' ข้อ (ร้อยละ '+Math.round(100*n/D.selfcheck.length)+')';};
+$('atx-sc').addEventListener('change',e=>{st[e.target.dataset.i]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){} scUpd();}); scUpd();}
+// glossary
+const gl=()=>{const k=$('atx-gq').value.trim().toLowerCase();$('atx-gl').innerHTML=D.glossary.filter(g=>!k||(g.th+' '+g.en+' '+g.def).toLowerCase().includes(k)).map(g=>'<dt>'+esc(g.th)+' <small>('+esc(g.en)+')</small></dt><dd>'+esc(g.def)+(g.where?' <small>· หัวข้อ '+esc(g.where)+'</small>':'')+'</dd>').join('')||'<dd>ไม่พบคำที่ค้น</dd>';};
+if($('atx-gq')){$('atx-gq').addEventListener('input',gl); gl();}
+// cases
+if($('atx-case')) $('atx-case').innerHTML=D.cases_extra.map(c=>'<div class="atx-q"><span class="lo">กรณี '+esc(c.no)+' · '+esc(c.lo)+'</span><div class="stem"><b>'+esc(c.title)+'</b></div><p>'+esc(c.text)+'</p><details class="atx-ans"><summary>เปิดแนวตอบ</summary><div>'+esc(c.guidance)+'</div></details></div>').join('');
+})();
+</script>
+
+<footer>
+<p>ที่มาของตัวเลขตั้งต้น: ตัวอย่าง 14.1 ถึง 14.4 และกรณี 14.13.3 ของบทที่ 14</p>
+<ul><li>มัธยฐานเป็นแนวปฏิบัติตามแนวทางราคาโอนของ OECD ไม่ใช่ถ้อยคำของประกาศฉบับที่ 400</li><li>เงินเพิ่มตามมาตรา 27 คิดร้อยละ 1.5 ต่อเดือน เศษของเดือนนับเป็นหนึ่งเดือน ไม่เกินจำนวนภาษี เบี้ยปรับตามมาตรา 22 ลดได้ตามคำสั่งกรมสรรพากรที่ ท.ป.81/2542</li><li>หลักทดสอบสามหลักฐานเป็นข้อเสนอของผู้เขียน</li></ul>
+</footer>
+</main>
+<script>
+// ตรรกะใบงานบทที่ 14 (ฟังก์ชันบริสุทธิ์) ใช้ทั้งในหน้าแอปและทดสอบด้วย node
+const r0 = x => Math.round(x);
+const CIT = 0.20;
+
+// ใบงาน 1: ปรับราคาโอนเข้าช่วงราคาตลาด (หัวข้อ 14.5 ตัวอย่าง 14.1)
+function tpAdjust(o) {
+  // o: {cost, markup, low, high, median} ร้อยละ
+  const agreed = r0(o.cost * (1 + o.markup / 100));
+  const at = p => r0(o.cost * (1 + p / 100));
+  let pos = o.markup < o.low ? 'below' : o.markup > o.high ? 'above' : 'inside';
+  const rows = pos === 'below' ? [
+    { label: 'ปรับเข้าจุดต่ำสุดของช่วง', pct: o.low, price: at(o.low) },
+    { label: 'ปรับเข้ามัธยฐานตามแนวปฏิบัติ', pct: o.median, price: at(o.median) }
+  ].map(r => ({ ...r, adj: r.price - agreed, tax: r0((r.price - agreed) * CIT) })) : [];
+  return { agreed, pos, rows, gapTax: rows.length ? rows[1].tax - rows[0].tax : 0 };
+}
+
+// ใบงาน 2 ก: ค่าบริการในเครือ (ตัวอย่าง 14.2)
+function serviceFee(o) {
+  // o: {paid, provable, markup}
+  const accepted = Math.min(o.paid, r0(o.provable * (1 + o.markup / 100)));
+  const risk = o.paid - accepted;
+  return { accepted, risk, tax: r0(risk * CIT) };
+}
+// ใบงาน 2 ข: เบี้ยปรับและเงินเพิ่ม (กรณี 14.13.3) มาตรา 22 หนึ่งเท่า ลดได้ไม่ต่ำกว่าร้อยละ 50 มาตรา 27 ร้อยละ 1.5 ต่อเดือน ไม่เกินภาษี
+function penalty(o) {
+  // o: {addBack:[ปีละ], months:[จำนวนเดือน], penaltyPct}
+  const years = o.addBack.map((a, i) => {
+    const tax = r0(a * CIT), pen = r0(tax * o.penaltyPct / 100);
+    const sur = Math.min(tax, r0(tax * 0.015 * o.months[i]));
+    return { addBack: a, tax, pen, months: o.months[i], sur, total: tax + pen + sur };
+  });
+  const sum = k => years.reduce((s, y) => s + y[k], 0);
+  return { years, tax: sum('tax'), pen: sum('pen'), sur: sum('sur'), total: sum('total'), perExtraMonth: r0(sum('tax') * 0.015) };
+}
+
+// ใบงาน 3: เครดิตภาษีต่างประเทศ (ตัวอย่าง 14.3)
+function ftc(o) {
+  // o: {income, foreignPct, expense}
+  const foreign = r0(o.income * o.foreignPct / 100);
+  const net = o.income - o.expense;
+  const thai = Math.max(0, r0(net * CIT));
+  const credit = Math.min(foreign, thai);
+  return { foreign, net, thai, credit, payable: thai - credit, excess: foreign - credit };
+}
+
+// ใบงาน 4: เงินปันผลจากต่างประเทศ มาตรา 5 วีสติ (ตัวอย่าง 14.4)
+function dividend(o) {
+  // o: {amount, share, heldMonths, statutoryPct, actualPct, taxedProfit:bool, readActual:bool}
+  const c1 = o.share >= 25 && o.heldMonths >= 6;
+  const testRate = o.readActual ? o.actualPct : o.statutoryPct;
+  const c2 = testRate >= 15 && o.taxedProfit;
+  const exempt = c1 && c2;
+  return { c1, c2, testRate, exempt, tax: exempt ? 0 : r0(o.amount * CIT) };
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { tpAdjust, serviceFee, penalty, ftc, dividend };
+
+const $=id=>document.getElementById(id), v=id=>+$(id).value||0, f=n=>n.toLocaleString('th-TH',{maximumFractionDigits:2});
+function w1(){
+ const r=tpAdjust({cost:v('p_c'),markup:v('p_m'),low:v('p_l'),high:v('p_h'),median:v('p_d')});
+ if(r.pos!=='below'){ $('t1').innerHTML='<tr><td>ราคาที่ตกลง</td><td class="n">'+f(r.agreed)+'</td></tr>';
+  $('v1').textContent=r.pos==='inside'?'กำไรส่วนเพิ่มที่ตกลงอยู่ในช่วงราคาตลาด ไม่ต้องปรับ':'ราคาสูงกว่าช่วง ด้านผู้ขายในไทยไม่มีรายได้ต้องปรับเพิ่ม แต่ถ้าผู้ซื้ออยู่ในไทย เจ้าพนักงานอาจปรับรายจ่ายของผู้ซื้อตามมาตรา 71 ทวิ'; return;}
+ $('t1').innerHTML='<thead><tr><th>กรณี</th><th class="n">ราคาตลาด</th><th class="n">รายได้ที่ปรับเพิ่ม</th><th class="n">ภาษีเพิ่มร้อยละ 20</th></tr></thead><tbody>'+
+  r.rows.map(x=>'<tr><td>'+x.label+' (ร้อยละ '+x.pct+')</td><td class="n">'+f(x.price)+'</td><td class="n">'+f(x.adj)+'</td><td class="n">'+f(x.tax)+'</td></tr>').join('')+'</tbody>';
+ $('v1').textContent='ราคาที่ตกลง '+f(r.agreed)+' บาท ผลต่างภาษีระหว่างสองจุด '+f(r.gapTax)+' บาท บริษัทโต้แย้งให้ปรับเข้าจุดต่ำสุดได้หากแสดงว่าหน้าที่งาน สินทรัพย์ และความเสี่ยงต่ำกว่ากิจการเปรียบเทียบส่วนใหญ่ ส่วนคู่สัญญาต่างประเทศจะลดต้นทุนตามได้เมื่ออีกประเทศยอมรับผ่านวิธีการตกลงร่วมกัน';
+}
+function w2(){
+ const ok=$('e1').checked&&$('e2').checked&&$('e3').checked;
+ const r=serviceFee({paid:v('s_p'),provable:ok?v('s_v'):0,markup:v('s_m')});
+ $('t2a').innerHTML='<tr><td>ค่าบริการที่จ่าย</td><td class="n">'+f(v('s_p'))+'</td></tr><tr><td>ค่าบริการที่พิสูจน์ได้</td><td class="n">'+f(r.accepted)+'</td></tr><tr><td>ส่วนที่เสี่ยงต่อการไม่ยอมรับเป็นรายจ่าย</td><td class="n">'+f(r.risk)+'</td></tr><tr class="total"><td>ภาษีที่อาจต้องชำระเพิ่ม ร้อยละ 20</td><td class="n">'+f(r.tax)+'</td></tr>';
+ const miss=[['e1','บริการเกิดจริง'],['e2','ผู้รับได้ประโยชน์'],['e3','ราคาเทียบได้']].filter(x=>!$(x[0]).checked).map(x=>x[1]);
+ $('v2a').textContent=ok?'งานส่วนที่มีหลักฐานครบสามข้อหักเป็นรายจ่ายได้ ส่วนที่เหลือเจ้าพนักงานปรับได้ตามมาตรา 65 ตรี (13) สำหรับงานที่ไม่มีหลักฐาน และมาตรา 71 ทวิ สำหรับราคาที่เกินตลาด':'ขาดหลักฐาน: '+miss.join(' ')+' ค่าบริการทั้งจำนวนเสี่ยงต่อการไม่ยอมรับ หลักฐานข้อ 3 ที่ดีไม่ช่วยหลักฐานข้อ 1 และ 2 (ข้อสังเกตของผู้เขียนในกรณี 14.13.3)';
+ const p=penalty({addBack:[v('q_1'),v('q_2')],months:[v('q_m1'),v('q_m2')],penaltyPct:Math.max(50,v('q_p'))});
+ const y=p.years;
+ $('t2b').innerHTML='<thead><tr><th>รายการ</th><th class="n">ปีที่ 1</th><th class="n">ปีที่ 2</th><th class="n">รวม</th></tr></thead><tbody>'+
+  [['ภาษีร้อยละ 20','tax'],['เบี้ยปรับหลังลด','pen'],['เงินเพิ่มร้อยละ 1.5 ต่อเดือน','sur']].map(([l,k])=>'<tr><td>'+l+'</td><td class="n">'+f(y[0][k])+'</td><td class="n">'+f(y[1][k])+'</td><td class="n">'+f(p[k])+'</td></tr>').join('')+
+  '<tr class="total"><td>ภาระรวม</td><td class="n">'+f(y[0].total)+'</td><td class="n">'+f(y[1].total)+'</td><td class="n">'+f(p.total)+'</td></tr></tbody>';
+ $('v2b').textContent='ชำระช้าออกไปหนึ่งเดือน เงินเพิ่มเพิ่มขึ้น '+f(p.perExtraMonth)+' บาท ส่วนเบี้ยปรับไม่เปลี่ยน ความร่วมมือกับเจ้าพนักงานลดได้เฉพาะเบี้ยปรับ เงินเพิ่มลดได้ด้วยการชำระให้เร็วเท่านั้น';
+}
+function w3(){
+ const r=ftc({income:v('f_i'),foreignPct:v('f_r'),expense:v('f_e')});
+ $('t3').innerHTML=[['ภาษีต่างประเทศ',r.foreign],['กำไรสุทธิจากเงินได้นี้',r.net],['ภาษีไทยร้อยละ 20 (เพดานเครดิต)',r.thai],['เครดิตที่ใช้ได้',r.credit],['ภาษีไทยที่ต้องชำระเพิ่มสำหรับเงินได้นี้',r.payable],['ภาษีต่างประเทศส่วนที่เกินเครดิต',r.excess]].map(([l,x],i)=>'<tr'+(i===3?' class="total"':'')+'><td>'+l+'</td><td class="n">'+f(x)+'</td></tr>').join('');
+ $('v3').textContent=r.excess>0?'ภาษีต่างประเทศส่วนที่เกิน '+f(r.excess)+' บาท ใช้เครดิตไม่ได้ แต่หักเป็นรายจ่ายได้ในรอบบัญชีที่เป็นปีของรายได้ตามแนวหนังสือตอบข้อหารือ กค 0702/8746 การปันส่วนรายจ่ายให้เงินได้ต่างประเทศมากขึ้นทำให้เพดานเครดิตลดลง':'เครดิตได้เต็มจำนวนภาษีต่างประเทศ ถ้าเสียภาษีต่างประเทศภายหลัง ให้ยื่นแบบเพิ่มเติมตามประกาศฉบับที่ 65 ข้อ 9';
+}
+function w4(){
+ const r=dividend({amount:v('d_a'),share:v('d_s'),heldMonths:v('d_h'),statutoryPct:v('d_l'),actualPct:v('d_x'),taxedProfit:$('d_t').checked,readActual:$('d_r').checked});
+ const g=(ok,t,s)=>'<div class="gate '+(ok?'pass':'stop')+'"><div class="dot">'+(ok?'ผ่าน':'ไม่')+'</div><div><b>'+t+'</b><small>'+s+'</small></div></div>';
+ $('d_out').innerHTML=g(r.c1,'เงื่อนไขข้อ (1)','ถือหุ้นร้อยละ '+v('d_s')+' มา '+v('d_h')+' เดือน')+g(r.c2,'เงื่อนไขข้อ (2)','อัตราที่ใช้ทดสอบร้อยละ '+r.testRate+($('d_t').checked?'':' และกำไรไม่ได้เสียภาษีจริง'));
+ $('v4').textContent=r.exempt?'เงินปันผลได้รับยกเว้นทั้งจำนวน ภาษี 0 บาท เป็นผลแตกต่างถาวรที่หักออกใน ภ.ง.ด.50 บริษัทต้องเก็บหลักฐานอัตราตามกฎหมาย หนังสืออนุมัติสิทธิประโยชน์ และหลักฐานว่ากำไรได้เสียภาษีจริง':'ไม่ได้รับยกเว้น เงินปันผลรวมคำนวณกำไรสุทธิ ภาษีร้อยละ 20 เท่ากับ '+f(r.tax)+' บาท พิจารณาเครดิตภาษีที่ต่างประเทศหักไว้ (ใบงาน 3)';
+}
+const all=()=>{w1();w2();w3();w4();};
+document.addEventListener('input',e=>{if(!e.target.closest('#atx-data-sec'))all();});
+document.addEventListener('change',e=>{if(!e.target.closest('#atx-data-sec'))all();});
+all();
+</script>
+</body></html>

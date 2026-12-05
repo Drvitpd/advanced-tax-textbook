@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แอปบทที่ 13 ภาษีธุรกิจเฉพาะ อากรแสตมป์ และเส้นแบ่งกับ VAT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#15233a; --muted:#5a6678; --line:#d5dbe3;
+  --accent:#0d6466; --accent-soft:#e1efef; --gate:#a86a12; --gate-soft:#f7ecd9;
+  --ok:#2f7d32; --stop:#b3261e; --stop-soft:#f8e3e1;
+  --display:"Noto Serif Thai",Georgia,serif; --body:"Noto Sans Thai",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1620; --paper:#17212d; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2c3a4a;
+  --accent:#4fb8b4; --accent-soft:#163334; --gate:#e2a54a; --gate-soft:#3a2c14;
+  --ok:#74c27a; --stop:#f08a80; --stop-soft:#3c1d1b; color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.65;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:12px;background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:14px}
+.brand img{height:40px;width:auto;display:block}
+.brand .org{font-family:var(--display);font-weight:700;font-size:1.15rem;color:#15233a;border-left:2px solid #d5dbe3;padding-left:12px;line-height:1.2}
+header h1{font-family:var(--display);font-size:1.7rem;line-height:1.3;margin:0 0 6px;text-wrap:balance}
+header p{margin:0 0 10px;color:var(--muted);max-width:70ch}
+.note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--gate);padding:4px 10px;background:var(--gate-soft);border-radius:0 6px 6px 0}
+section.lab{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px}
+section.lab h2{font-family:var(--display);font-size:1.25rem;margin:0 0 4px}
+.lab-tag{font-size:.8rem;color:var(--accent);font-weight:700}
+.lab > p{margin:4px 0 14px;color:var(--muted);max-width:72ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 10px}
+legend{font-weight:700;font-size:.92rem;padding:0 4px}
+label.opt{display:flex;gap:8px;align-items:flex-start;padding:2px 0;cursor:pointer;font-size:.95rem}
+.gate{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px}
+.gate .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--muted)}
+.gate.pass{border-color:var(--ok)} .gate.pass .dot{background:var(--ok)}
+.gate.stop{border-color:var(--stop);background:var(--stop-soft)} .gate.stop .dot{background:var(--stop)}
+.gate.skip{opacity:.45}
+.gate b{display:block} .gate small{color:var(--muted)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:.95rem}
+.num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.num label{display:block;font-size:.85rem;color:var(--muted)}
+.num input{width:100%;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.82rem;color:var(--muted)}
+td.n,th.n{text-align:right}
+tr.total td{font-weight:700;border-top:2px solid var(--line)}
+select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+.mark{font-weight:700;white-space:nowrap}
+.mark.ok{color:var(--ok)} .mark.no{color:var(--stop)}
+button{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gate);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+textarea{width:100%;min-height:220px;font:inherit;font-size:.9rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.q{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.q .stem{font-weight:500;margin-bottom:6px}
+.q .lo{font-size:.78rem;color:var(--gate);font-weight:700}
+.q .fb{margin-top:6px;font-size:.92rem;padding:6px 10px;border-radius:6px;display:none}
+.q .fb.show{display:block}
+.q .fb.ok{background:var(--accent-soft)} .q .fb.no{background:var(--stop-soft)}
+.score{font-weight:700}
+footer{font-size:.85rem;color:var(--muted)}
+footer ul{padding-left:20px}
+.dim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.dim div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.88rem}
+.dim .pass{border-color:var(--ok)} .dim .fail{border-color:var(--stop);background:var(--stop-soft)} .dim .na{opacity:.6}
+.dim b{display:block}
+input[type=date]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%}
+.cols>div{min-width:0} fieldset{min-width:0} .num input{min-width:0}
+</style></head><body>
+<main>
+<header>
+  <div class="brand"><img src="logo.png" alt="Dr VIT"><span class="org">Siam edu.</span></div>
+  <h1>แอปบทที่ 13 ภาษีธุรกิจเฉพาะ อากรแสตมป์ และเส้นแบ่งกับ VAT</h1>
+  <p>แอปนี้ใช้คู่กับบทที่ 13 ฝึกคำนวณภาษีธุรกิจเฉพาะ (Specific Business Tax: SBT) จากดอกเบี้ยและการขายอสังหาริมทรัพย์ คำนวณอากรแสตมป์และเงินเพิ่มอากร และจัดธุรกรรมเดียวเข้าภาษีที่ถูกต้องด้วยแบบจำลองสี่คำถาม ป้าย LO คือผลลัพธ์การเรียนรู้ (Learning Outcome: LO) ตามตารางหน้าเปิดบท</p>
+  <p class="note">ตัวเลขในแอปเป็นข้อมูลจำลองตามตัวอย่างในบท ใช้เพื่อการสอน ห้ามนำข้อมูลผู้เสียภาษีหรือผู้ตอบจริงใส่แอปหรือ GenAI สถานะกฎหมาย ณ 4 ธันวาคม 2569</p>
+</header>
+
+<section class="lab"><span class="lab-tag">ใบงาน 1 · LO2 LO5</span><h2>ภาษีธุรกิจเฉพาะจากเงินให้กู้และการขายอสังหาริมทรัพย์ (หัวข้อ 13.4 13.5 และ 13.10.1)</h2>
+<p>ส่วน ก ตอบหลักทดสอบวัตถุประสงค์ของเงินให้กู้ (ข้อเสนอของผู้เขียน) แล้วคำนวณภาษี ค่าตั้งต้นคือเงินให้กู้แก่ศิลาทองโลจิสติกส์ในตัวอย่าง 13.1 ส่วน ข คำนวณภาษีจากการขายอสังหาริมทรัพย์ ค่าตั้งต้นคือตัวอย่าง 13.2</p>
+<div class="cols"><div>
+<fieldset><legend>ก. เงินให้กู้</legend>
+<div class="num"><label>เงินต้น (บาท)<input id="a_p" type="number" value="10000000"></label><label>จำนวนเดือนในปี<input id="a_m" type="number" value="12" min="0" max="12"></label>
+<label>อัตราที่คิด (ร้อยละต่อปี)<input id="a_r" type="number" value="1" step="0.01"></label><label>อัตราตลาด (ร้อยละต่อปี)<input id="a_k" type="number" value="5" step="0.01"></label>
+<label>ผู้ให้กู้ถือหุ้นผู้กู้ทางตรง (ร้อยละ)<input id="a_s" type="number" value="0"></label><label>ถือมาแล้วก่อนวันกู้ (เดือน)<input id="a_h" type="number" value="0"></label></div></fieldset>
+<fieldset><legend>คำถามข้อ 1 เงินให้กู้มุ่งดอกเบี้ยหรือสนับสนุนธุรกิจหลัก</legend><label class="opt"><input type="radio" name="a_q1" value="interest" checked> มุ่งดอกเบี้ยหรือไม่ผูกกับธุรกิจหลัก</label><label class="opt"><input type="radio" name="a_q1" value="support"> เป็นเครื่องมือสนับสนุนธุรกิจหลัก</label></fieldset>
+<fieldset><legend>คำถามข้อ 3 และ 4</legend><label class="opt"><input type="checkbox" id="a_q3" checked> การให้กู้เกิดซ้ำจนเป็นปกติธุระ</label><label class="opt"><input type="checkbox" id="a_q4"> อัตราดอกเบี้ยมีเหตุอันสมควร</label></fieldset>
+</div><div><div class="tbl"><table id="t1a"></table></div><div class="verdict" id="v1a"></div></div></div>
+<div class="cols" style="margin-top:14px"><div>
+<fieldset><legend>ข. ขายอสังหาริมทรัพย์</legend>
+<div class="num"><label>ราคาขาย (บาท)<input id="b_p" type="number" value="45000000"></label><label>ราคาประเมินทุนทรัพย์ (บาท)<input id="b_a" type="number" value="38000000"></label>
+<label>ถือครองมาแล้ว (ปี)<input id="b_y" type="number" value="12" step="0.1"></label></div>
+<label class="opt"><input type="checkbox" id="b_u" checked> นิติบุคคลใช้ทรัพย์ในการประกอบกิจการ (พระราชกฤษฎีกาฉบับที่ 342 มาตรา 4 (5))</label></fieldset>
+</div><div><div class="tbl"><table id="t1b"></table></div><div class="verdict" id="v1b"></div></div></div>
+</section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 2 · LO3</span><h2>อากรแสตมป์และเงินเพิ่มอากร (ตาราง 13.2 และหัวข้อ 13.6.2)</h2>
+<p>เลือกลักษณะแห่งตราสารและใส่จำนวนเงิน แอปปัดเศษขึ้นตามอัตรา "ต่อทุก 1,000 บาทหรือเศษ" และแสดงผู้ต้องเสียอากร ค่าตั้งต้นคือสัญญาสามฉบับในตัวอย่าง 13.3 ส่วนล่างคำนวณเงินเพิ่มอากรของสัญญาที่ยังไม่ได้ชำระ</p>
+<div class="tbl"><table id="t2"><thead><tr><th>ตราสาร</th><th class="n">จำนวนเงิน (บาท)</th><th>เสีย VAT หรือภาษีธุรกิจเฉพาะแล้ว (ลักษณะ 28)</th><th class="n">อากร (บาท)</th><th>ผู้ต้องเสีย</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+<div class="cols" style="margin-top:14px"><div>
+<fieldset><legend>เงินเพิ่มอากรของสัญญาแถวที่ 3</legend>
+<label class="opt"><input type="radio" name="c_m" value="self" checked> นำมาขอเสียอากรเอง</label><label class="opt"><input type="radio" name="c_m" value="officer"> เจ้าพนักงานตรวจพบ</label>
+<div class="num"><label>จำนวนวันนับจากวันที่ต้องเสีย<input id="c_d" type="number" value="120"></label></div></fieldset>
+</div><div><div class="verdict" id="v2"></div><p class="note">มาตรา 118 ห้ามใช้ตราสารที่ไม่ปิดแสตมป์บริบูรณ์เป็นพยานหลักฐานในคดีแพ่งจนกว่าจะเสียอากรและเงินเพิ่มอากรครบ ตราสารอิเล็กทรอนิกส์ชำระผ่านแบบ อ.ส.9 ก่อนหรือภายใน 15 วันนับแต่วันถัดจากวันทำตราสาร</p></div></div>
+</section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 3 · LO4</span><h2>ธุรกรรมเดียวผ่านแบบจำลองสี่คำถาม (หัวข้อ 13.8 และตัวอย่าง 13.4)</h2>
+<p>เลือกธุรกรรม แอปแสดงคำตอบทีละคำถามตามลำดับ เพราะคำตอบข้อหลังขึ้นกับคำตอบข้อก่อน</p>
+<div class="cols"><div><fieldset><legend>ธุรกรรม</legend><select id="d_t" style="width:100%"></select></fieldset></div>
+<div id="d_out"></div></div>
+</section>
+
+<!--ATX:DATA-->
+
+<footer>
+<p>ที่มาของตัวเลขตั้งต้น: ตัวอย่าง 13.1 ถึง 13.4 และกรณีนำบทบริษัท ศิลาทองอุตสาหกรรม จำกัด (ชื่อสมมติ) อัตราภาษีธุรกิจเฉพาะร้อยละ 3.0 ตามมาตรา 91/6 (3) ภาษีท้องถิ่นร้อยละ 10 ของภาษี</p>
+<ul><li>ฐานราคาประเมินทุนทรัพย์เป็นแนวปฏิบัติ (บทยังค้างตรวจถ้อยคำคำสั่ง ป.82/2542)</li><li>หลักทดสอบวัตถุประสงค์ของเงินให้กู้เป็นข้อเสนอของผู้เขียน ไม่ใช่ถ้อยคำของศาล แนวกรมสรรพากรในหนังสือ กค 0811/16976 ถือว่าการให้กู้ครั้งคราวต้องเสียภาษี</li><li>ภาษีเงินได้หัก ณ ที่จ่ายร้อยละ 1 ของการขายอสังหาริมทรัพย์อธิบายในบทที่ 9</li></ul>
+</footer>
+</main>
+<script>
+// ตรรกะใบงานบทที่ 13 (ฟังก์ชันบริสุทธิ์) ใช้ทั้งในหน้าแอปและทดสอบด้วย node
+const R13 = { sbt: 0.03, local: 0.10, wht: 0.01 };
+const r0 = x => Math.round(x);
+function sbtOf(base) { const sbt = r0(base * R13.sbt), local = r0(sbt * R13.local); return { sbt, local, total: sbt + local }; }
+
+// ใบงาน 1 ก: ดอกเบี้ยเงินให้กู้ (หัวข้อ 13.4 และ 13.10.1)
+function loanTest(o) {
+  // o: {principal, rate, market, months, purpose:'interest'|'support', repeated:bool, share, heldMonths, reasonable:bool}
+  const affiliate = o.share >= 25 && o.heldMonths >= 6;
+  const inScope = o.repeated && o.purpose === 'interest' || o.repeated && affiliate;
+  const actual = r0(o.principal * o.rate / 100 * o.months / 12);
+  const marketI = r0(o.principal * o.market / 100 * o.months / 12);
+  const useMarket = !o.reasonable && marketI > actual;
+  let status, base = 0;
+  if (affiliate) { status = 'exempt'; }
+  else if (!inScope) { status = 'out'; }
+  else { status = 'tax'; base = useMarket ? marketI : actual; }
+  const t = sbtOf(base);
+  return { affiliate, inScope, actual, marketI, useMarket, status, base, ...t,
+           citAddBack: !o.reasonable && marketI > actual ? marketI - actual : 0 };
+}
+
+// ใบงาน 1 ข: ขายอสังหาริมทรัพย์ (หัวข้อ 13.5)
+function propertySale(o) {
+  // o: {price, appraisal, usedInBusiness:bool, heldYears}
+  const taxable = o.usedInBusiness || o.heldYears < 5;
+  const base = taxable ? Math.max(o.price, o.appraisal) : 0;
+  const t = sbtOf(base);
+  const stampIfNot = taxable ? 0 : Math.ceil(Math.max(o.price, o.appraisal) / 200);
+  return { taxable, base, ...t, stamp: stampIfNot, wrongStamp: Math.ceil(o.price / 200), wht: r0(o.price * R13.wht) };
+}
+
+// ใบงาน 2: อากรแสตมป์ (ตาราง 13.2 และหัวข้อ 13.6.2)
+const STAMP = {
+  '1': { name: 'ลักษณะ 1 เช่าที่ดิน โรงเรือน สิ่งปลูกสร้าง', per: 1000, payer: 'ผู้ให้เช่า' },
+  '2': { name: 'ลักษณะ 2 โอนหุ้น หุ้นกู้ พันธบัตร', per: 1000, payer: 'ผู้โอน' },
+  '3': { name: 'ลักษณะ 3 เช่าซื้อทรัพย์สิน', per: 1000, payer: 'ผู้ให้เช่าซื้อ' },
+  '4': { name: 'ลักษณะ 4 จ้างทำของ', per: 1000, payer: 'ผู้รับจ้าง' },
+  '5': { name: 'ลักษณะ 5 กู้ยืมเงินหรือเบิกเงินเกินบัญชี', per: 2000, cap: 10000, payer: 'ผู้ให้กู้' },
+  '28': { name: 'ลักษณะ 28 ใบรับการโอนอสังหาริมทรัพย์', per: 200, payer: 'ผู้ออกใบรับ', residual: true }
+};
+function stampDuty(type, amount, taxedByVatOrSbt) {
+  const s = STAMP[type];
+  if (s.residual && taxedByVatOrSbt) return { duty: 0, payer: s.payer, note: 'ไม่ต้องเสีย เพราะจำนวนเงินเสีย VAT หรือภาษีธุรกิจเฉพาะแล้ว' };
+  let duty = Math.ceil(amount / s.per);
+  if (s.cap) duty = Math.min(duty, s.cap);
+  return { duty, payer: s.payer, note: '' };
+}
+function stampSurcharge(duty, mode, days) {
+  // mode 'self' นำมาขอเสียเอง ตามจำนวนวันนับจากวันที่ต้องเสีย; 'officer' เจ้าพนักงานตรวจพบ (มาตรา 113 และ 114 ตามหัวข้อ 13.6.2)
+  let mult;
+  if (mode === 'officer') mult = 6; else mult = days <= 15 ? 0 : days <= 90 ? 2 : 5;
+  return { mult, surcharge: duty * mult, total: duty * (1 + mult) };
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { loanTest, propertySale, stampDuty, stampSurcharge, STAMP, sbtOf };
+
+const $=id=>document.getElementById(id), v=id=>+$(id).value||0, f=n=>n.toLocaleString('th-TH',{maximumFractionDigits:2});
+function w1(){
+ const o={principal:v('a_p'),rate:v('a_r'),market:v('a_k'),months:v('a_m'),purpose:document.querySelector('[name=a_q1]:checked').value,repeated:$('a_q3').checked,share:v('a_s'),heldMonths:v('a_h'),reasonable:$('a_q4').checked};
+ const r=loanTest(o);
+ $('t1a').innerHTML='<tr><td>ดอกเบี้ยที่คิดจริง</td><td class="n">'+f(r.actual)+'</td></tr><tr><td>ดอกเบี้ยตามราคาตลาด</td><td class="n">'+f(r.marketI)+'</td></tr><tr><td>ฐานภาษีธุรกิจเฉพาะ</td><td class="n">'+f(r.base)+'</td></tr><tr><td>ภาษีธุรกิจเฉพาะร้อยละ 3.0</td><td class="n">'+f(r.sbt)+'</td></tr><tr><td>ภาษีท้องถิ่นร้อยละ 10 ของภาษี</td><td class="n">'+f(r.local)+'</td></tr><tr class="total"><td>รวม</td><td class="n">'+f(r.total)+'</td></tr><tr><td>รายได้ที่เจ้าพนักงานอาจปรับเพิ่มตามมาตรา 65 ทวิ (4)</td><td class="n">'+f(r.citAddBack)+'</td></tr>';
+ let t;
+ if(r.status==='exempt') t='คำถามข้อ 2: ผู้กู้เป็นบริษัทในเครือเดียวกัน (ถือหุ้นทางตรงไม่น้อยกว่าร้อยละ 25 มาไม่น้อยกว่าหกเดือนก่อนวันกู้) ดอกเบี้ยได้รับยกเว้นตามพระราชกฤษฎีกาฉบับที่ 240 มาตรา 3 (32) ค่าธรรมเนียมอื่นยังต้องเสียภาษี และสัญญากู้ยังต้องเสียอากร';
+ else if(r.status==='out') t='คำถามข้อ 1 และ 3: การให้กู้ไม่เป็นปกติธุระตามแนวศาล (คำพิพากษาศาลฎีกาที่ 3417/2529 และ 13847/2553) จึงอยู่นอกมาตรา 91/2 (5) แต่เจ้าพนักงานอาจใช้แนว กค 0811/16976 ซึ่งเก็บภาษีจากการให้กู้ครั้งคราว ต้องเก็บหลักฐานว่าให้กู้คราวเดียวและเพราะเหตุใด';
+ else t='เข้ามาตรา 91/2 (5) '+(r.useMarket?'และอัตราไม่มีเหตุอันสมควร เจ้าพนักงานกำหนดดอกเบี้ยตามราคาตลาดตามมาตรา 91/16 (6) ได้ ':'ใช้ดอกเบี้ยที่คิดจริงเป็นฐาน ')+'ยื่น ภ.ธ.40 ภายในวันที่ 15 ของเดือนถัดจากเดือนที่ได้รับดอกเบี้ย';
+ $('v1a').textContent=t;
+}
+function w1b(){
+ const r=propertySale({price:v('b_p'),appraisal:v('b_a'),usedInBusiness:$('b_u').checked,heldYears:v('b_y')});
+ $('t1b').innerHTML=r.taxable?'<tr><td>ฐานภาษี (ราคาที่สูงกว่า)</td><td class="n">'+f(r.base)+'</td></tr><tr><td>ภาษีธุรกิจเฉพาะร้อยละ 3.0</td><td class="n">'+f(r.sbt)+'</td></tr><tr><td>ภาษีท้องถิ่น</td><td class="n">'+f(r.local)+'</td></tr><tr class="total"><td>รวมภาษีธุรกิจเฉพาะ</td><td class="n">'+f(r.total)+'</td></tr><tr><td>อากรแสตมป์ใบรับ ลักษณะ 28</td><td class="n">0</td></tr><tr><td>ภาษีเงินได้หัก ณ ที่จ่ายร้อยละ 1 ของราคาขาย (บทที่ 9)</td><td class="n">'+f(r.wht)+'</td></tr>'
+  :'<tr><td>ภาษีธุรกิจเฉพาะ</td><td class="n">0</td></tr><tr class="total"><td>อากรแสตมป์ใบรับ ลักษณะ 28 (1 บาทต่อ 200 บาทของราคาที่สูงกว่า)</td><td class="n">'+f(r.stamp)+'</td></tr><tr><td>ภาษีเงินได้หัก ณ ที่จ่ายร้อยละ 1 ของราคาขาย (บทที่ 9)</td><td class="n">'+f(r.wht)+'</td></tr>';
+ $('v1b').textContent=r.taxable?($('b_u').checked?'ทรัพย์ที่ใช้ในการประกอบกิจการเข้ากรณีที่ 5 ระยะเวลาถือครองไม่มีผล ':'ขายภายในห้าปีนับแต่วันที่ได้มา เข้ากรณีที่ 6 ')+'การขายอยู่นอก VAT ตามมาตรา 77/3 ถ้าเข้าใจผิดว่าเสียอากรแสตมป์แทน จะคำนวณอากร '+f(r.wrongStamp)+' บาท และภาษีธุรกิจเฉพาะขาด '+f(r.total)+' บาท'
+  :'ไม่เข้ากรณีใดในหกกรณีของพระราชกฤษฎีกาฉบับที่ 342 มาตรา 4 (ตรวจกรณีที่ 1 ถึง 4 ด้วย) จึงเสียอากรใบรับแทน';
+}
+const T2=[['4',30000000,false],['5',20000000,false],['5',10000000,false]];
+function w2(){
+ const tb=$('t2').tBodies[0];
+ if(!tb.rows.length) tb.innerHTML=T2.map((r,i)=>'<tr><td><select data-i="'+i+'" class="s_t">'+Object.entries(STAMP).map(([k,s])=>'<option value="'+k+'"'+(k===r[0]?' selected':'')+'>'+s.name+'</option>').join('')+'</select></td><td class="n"><input class="s_a" data-i="'+i+'" type="number" value="'+r[1]+'" style="width:9.5em;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right"></td><td><input type="checkbox" class="s_v" data-i="'+i+'"></td><td class="n s_d"></td><td class="s_p"></td></tr>').join('');
+ let sum=0,last=0;
+ [...tb.rows].forEach(tr=>{const r=stampDuty(tr.querySelector('.s_t').value,+tr.querySelector('.s_a').value||0,tr.querySelector('.s_v').checked);tr.querySelector('.s_d').textContent=f(r.duty);tr.querySelector('.s_p').textContent=r.note||r.payer;sum+=r.duty;last=r.duty;});
+ $('t2').tFoot.innerHTML='<tr class="total"><td colspan="3">รวมอากร</td><td class="n">'+f(sum)+'</td><td></td></tr>';
+ const s=stampSurcharge(last,document.querySelector('[name=c_m]:checked').value,v('c_d'));
+ $('v2').textContent='อากร '+f(last)+' บาท เงินเพิ่มอากร '+(s.mult?s.mult+' เท่า = '+f(s.surcharge):'ไม่มี (นำมาเสียเองภายใน 15 วัน)')+' บาท รวมต้องชำระ '+f(s.total)+' บาท ตามมาตรา 113 และ 114 เมื่อชำระครบ มาตรา 117 ให้ถือว่าปิดแสตมป์บริบูรณ์';
+}
+const T3=[
+ {n:'ให้บริษัทในเครือเดียวกันกู้ 20,000,000 บาท (ตัวอย่าง 13.4)',a:['ใช่ มาตรา 91/2 (5)','ยกเว้นตามพระราชกฤษฎีกาฉบับที่ 240 มาตรา 3 (32)','นอกขอบเขต VAT ตามมาตรา 77/3','ลักษณะ 5 = 10,000 บาท ผู้ให้กู้เสีย']},
+ {n:'ให้บริษัทพี่น้องกู้ 10,000,000 บาท (ตัวอย่าง 13.4)',a:['ใช่ มาตรา 91/2 (5) เพราะให้กู้เป็นครั้งที่สาม','ไม่ยกเว้น เพราะไม่ได้ถือหุ้นกันเองทางตรง','นอกขอบเขต VAT','ลักษณะ 5 = 5,000 บาท ผู้ให้กู้เสีย']},
+ {n:'ขายที่ดินและอาคารโรงงานเก่า 45,000,000 บาท (ตัวอย่าง 13.4)',a:['ใช่ มาตรา 91/2 (6) พระราชกฤษฎีกาฉบับที่ 342 มาตรา 4 (5)','ไม่ยกเว้น','นอกขอบเขต VAT','ใบรับลักษณะ 28 ไม่ต้องเสีย เพราะจำนวนเงินเสียภาษีธุรกิจเฉพาะแล้ว']},
+ {n:'สัญญาจ้างก่อสร้าง 30,000,000 บาท (ตัวอย่าง 13.4)',a:['ไม่ใช่','ไม่ต้องตอบ','ผู้รับจ้างเสีย VAT ผู้ว่าจ้างใช้เป็นภาษีซื้อได้ตามบทที่ 11','ลักษณะ 4 = 30,000 บาท ผู้รับจ้างเสีย']}];
+const Q3=['คำถาม 1 รายรับเกิดจากกิจการตามมาตรา 91/2 หรือไม่','คำถาม 2 ได้รับยกเว้นหรือไม่','คำถาม 3 VAT','คำถาม 4 เป็นตราสารลักษณะใด'];
+function w3(){const t=T3[+$('d_t').value];$('d_out').innerHTML=t.a.map((x,i)=>'<div class="gate pass"><div class="dot">'+(i+1)+'</div><div><b>'+Q3[i]+'</b><small>'+x+'</small></div></div>').join('');}
+$('d_t').innerHTML=T3.map((t,i)=>'<option value="'+i+'">'+t.n+'</option>').join('');
+const all=()=>{w1();w1b();w2();w3();};
+document.addEventListener('input',e=>{if(!e.target.closest('#atx-data-sec'))all();});
+document.addEventListener('change',e=>{if(!e.target.closest('#atx-data-sec'))all();});
+all();
+</script>
+</body></html>

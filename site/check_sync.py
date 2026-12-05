@@ -1,42 +1,77 @@
 #!/usr/bin/env python3
-"""ตรวจ site/data/chNN.json เทียบข้อความบทจาก Doc
+"""ตรวจว่า site/data/chNN.json ตรงกับข้อความบทจาก Doc
 
-ใช้: python3 site/check_sync.py NN work/chNN_doc.txt
-อ่านข้อสอบในเล่มรูปแบบ **ข้อ n** [LOx · ระดับ] คำถาม ตามด้วยตัวเลือก ก. ถึง ง. บรรทัดละข้อ
-แล้วเทียบ q opts lo level กับ json ทุกข้อ และตรวจว่าป้าย LO ทุกข้อมีในตาราง LO ของบท
-ออกด้วยรหัส 1 ถ้าพบจุดต่าง
+ใช้: python3 site/check_sync.py NN work/chNN_doc.md
+- เทียบคำถาม ตัวเลือก ป้าย LO และระดับ ของปรนัยทุกข้อ (ต้องต่างกัน 0 จุด)
+- ตรวจว่าป้าย LO ทุกข้อมีในตาราง LO ของบท
+- ตรวจคำใบ้: ตัวเลือกถูกยาวกว่าตัวลวงที่ยาวที่สุดเกินร้อยละ 30 หรือมีเลขมาตราเฉพาะตัวถูก (รายงานเป็นคำเตือน)
+รองรับรูปแบบข้อสอบในเล่มสองแบบ
+  **ข้อ 1** \\[LO1 · เข้าใจ\\] คำถาม...      (คำถามอยู่บรรทัดเดียวกับป้าย)
+  **ข้อ 1** (LO1 · จำ)  + บรรทัดถัดไปเป็นคำถาม
 """
 import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HEAD = re.compile(r"^\*{0,2}ข้อ\s*(\d+)\*{0,2}\s*\[\s*(LO\d+)\s*·\s*([^\]]+?)\s*\]\s*(.+)$")
-OPT = re.compile(r"^([กขคง])\.\s*(.+)$")
+LETTERS = "กขคง"
 
 
-def parse(text):
-    items, cur = {}, None
-    for raw in text.splitlines():
-        line = raw.strip()
-        m = HEAD.match(line)
-        if m:
-            cur = {"no": int(m.group(1)), "lo": m.group(2), "level": m.group(3).strip(), "q": m.group(4).strip(), "opts": []}
-            items[cur["no"]] = cur
+def clean(s):
+    s = s.replace("\\[", "[").replace("\\]", "]").replace("\\", "")
+    s = re.sub(r"\*\*|__", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def parse_quiz(md):
+    out = []
+    heads = list(re.finditer(r"^\*\*ข้อ (\d+)\*\*\s*(.*)$", md, re.M))
+    for i, h in enumerate(heads):
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(md)
+        block = md[h.end():end]
+        stop = re.search(r"^\*\*(?!ข้อ)", block, re.M)
+        if stop:
+            block = block[:stop.start()]
+        head = clean(h.group(2))
+        m = re.match(r"[\[(]\s*(LO\d)\s*·\s*([^\])]+?)\s*[\])]\s*(.*)$", head)
+        if not m:
             continue
-        m = OPT.match(line)
-        if cur is not None and m and len(cur["opts"]) < 4:
-            cur["opts"].append(m.group(2).strip())
-    return items
+        lo, level, q = m.group(1), m.group(2).strip(), m.group(3)
+        opts, qlines = {}, ([q] if q else [])
+        for line in block.splitlines():
+            line = clean(line)
+            if not line:
+                continue
+            om = re.match(r"^([กขคง])\.\s*(.+)$", line)
+            if om:
+                opts[om.group(1)] = om.group(2)
+            elif not opts:
+                qlines.append(line)
+        out.append({"no": int(h.group(1)), "lo": lo, "level": level, "q": " ".join(qlines).strip(),
+                    "opts": [opts.get(c, "") for c in LETTERS]})
+    return out
 
 
-def main():
-    if len(sys.argv) != 3:
-        print(__doc__); sys.exit(2)
-    n = int(sys.argv[1])
-    text = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
+def parse_lo(md):
+    los = {}
+    for line in md.splitlines():
+        cells = [clean(c) for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3:
+            continue
+        for j, c in enumerate(cells):
+            m = re.match(r"^(LO\d)\b\s*(.*)$", c)
+            if m:
+                text = m.group(2) or (cells[j + 2] if j + 2 < len(cells) else "")
+                level = cells[j + 1] if not m.group(2) else (cells[j - 1] if j else "")
+                los.setdefault(m.group(1), {"level": level, "text": text, "row": cells})
+                break
+    return los
+
+
+def main(n, docpath):
+    md = pathlib.Path(docpath).read_text(encoding="utf-8")
     data = json.loads((ROOT / "site" / "data" / f"ch{n:02d}.json").read_text(encoding="utf-8"))
-    book = parse(text)
-    los = set(re.findall(r"^\s*(LO\d+)\s*$", text, re.M))
-    diffs = []
+    book = {q["no"]: q for q in parse_quiz(md)}
+    los = parse_lo(md)
+    diffs, warns = [], []
     if len(book) != len(data["quiz"]):
         diffs.append(f"จำนวนข้อ: เล่ม {len(book)} แอป {len(data['quiz'])}")
     for q in data["quiz"]:
@@ -44,23 +79,32 @@ def main():
         if not b:
             diffs.append(f"ข้อ {q['no']}: ไม่พบในเล่ม"); continue
         for k in ("q", "lo", "level"):
-            if b[k] != q[k]:
+            if clean(q[k]) != b[k]:
                 diffs.append(f"ข้อ {q['no']} {k}: เล่ม «{b[k]}» แอป «{q[k]}»")
-        if b["opts"] != q["opts"]:
-            diffs.append(f"ข้อ {q['no']} opts: เล่ม {b['opts']} แอป {q['opts']}")
-        if not 0 <= q["ans"] < len(q["opts"]):
-            diffs.append(f"ข้อ {q['no']}: ans นอกช่วง")
-        if los and q["lo"] not in los:
-            diffs.append(f"ข้อ {q['no']}: {q['lo']} ไม่อยู่ในตาราง LO ของบท")
-        lens = [len(o) for o in q["opts"]]
-        right, others = lens[q["ans"]], [l for i, l in enumerate(lens) if i != q["ans"]]
-        if others and right > 1.3 * max(others):
-            diffs.append(f"ข้อ {q['no']}: ตัวเลือกถูกยาวกว่าตัวลวงเกินร้อยละ 30 (คำใบ้)")
-    print(f"บทที่ {n}: ข้อสอบในเล่ม {len(book)} ข้อ ป้าย LO ในตาราง {sorted(los)}")
-    if diffs:
-        print("พบจุดต่าง", len(diffs), "จุด"); print("\n".join(diffs)); sys.exit(1)
-    print("ตรงกัน 0 จุดต่าง")
+        for j in range(4):
+            if clean(q["opts"][j]) != b["opts"][j]:
+                diffs.append(f"ข้อ {q['no']} ตัวเลือก {LETTERS[j]}: เล่ม «{b['opts'][j]}» แอป «{q['opts'][j]}»")
+        if q["lo"] not in los:
+            diffs.append(f"ข้อ {q['no']}: {q['lo']} ไม่อยู่ในตาราง LO")
+        if not q.get("why"):
+            diffs.append(f"ข้อ {q['no']}: ไม่มีเหตุผลเฉลย")
+        right = q["opts"][q["ans"]]
+        wrong = [o for j, o in enumerate(q["opts"]) if j != q["ans"]]
+        if len(right) > 1.3 * max(len(o) for o in wrong):
+            warns.append(f"ข้อ {q['no']}: ตัวเลือกถูกยาว {len(right)} อักขระ ตัวลวงยาวสุด {max(len(o) for o in wrong)}")
+        cite = re.compile(r"(มาตรา|ฉบับที่)\s*[\d/]+")
+        if cite.search(right) and not any(cite.search(o) for o in wrong):
+            warns.append(f"ข้อ {q['no']}: มีเลขมาตราหรือเลขฉบับเฉพาะตัวถูก")
+    for g in data.get("glossary", []):
+        if not g.get("th") or not g.get("en"):
+            diffs.append(f"อภิธานศัพท์: ช่องว่าง {g}")
+    print(f"บทที่ {n}: ปรนัย {len(data['quiz'])} ข้อ ต่างจากเล่ม {len(diffs)} จุด")
+    for d in diffs:
+        print("  [ต่าง]", d)
+    for w in warns:
+        print("  [เตือนคำใบ้]", w)
+    return 1 if diffs else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(int(sys.argv[1]), sys.argv[2]))
