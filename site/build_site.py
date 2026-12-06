@@ -3,9 +3,11 @@
 
 ใช้: python3 site/build_site.py
 เปลี่ยนโลโก้: แทนไฟล์ docs/brand/logo.png (ไม่ต้องรันใหม่)
-เปลี่ยนชื่อแบรนด์หรือรหัส: แก้ site/brand.json แล้วรันใหม่
+เปลี่ยนชื่อแบรนด์: แก้ site/brand.json แล้วรันใหม่
+รหัสเข้าแอปรายบท (สกิล chapter-app-access-code): site/codes.local.json {"02": "AT02XXXX", ...}
+  ไฟล์นี้อยู่ใน .gitignore ห้าม commit; หน้า docs/chNN.html เข้ารหัสด้วย site/tools/mkgate.js
 """
-import html, json, pathlib, re, sys
+import html, json, os, pathlib, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE, DOCS = ROOT / "site", ROOT / "docs"
@@ -31,6 +33,22 @@ def title_of(s):
     return re.sub(r"^แอปบทที่\s*\d+\s*", "", t)
 
 
+CODES_FILE = SITE / "codes.local.json"
+CODES = json.loads(CODES_FILE.read_text(encoding="utf-8")) if CODES_FILE.exists() else {}
+
+
+def lock(plain, n, code, title):
+    """เข้ารหัสหน้าแอปบทที่ n ด้วยรหัสของบทนั้น เก็บฉบับไม่เข้ารหัสไว้ที่ build/plain/ (อยู่นอก docs)"""
+    plain_dir = ROOT / "build" / "plain"
+    plain_dir.mkdir(parents=True, exist_ok=True)
+    src = plain_dir / f"ch{n:02d}.html"
+    src.write_text(plain, encoding="utf-8")
+    env = dict(os.environ, GATE_LOGO=B["logo"], GATE_LOGO_ALT=html.escape(B["logo_alt"]),
+               GATE_FOOTER="© 2569 " + " · ".join(B.get("authors", [])))
+    subprocess.run(["node", str(SITE / "tools" / "mkgate.js"), str(src), str(DOCS / f"ch{n:02d}.html"),
+                    code, str(n), title, B["book"], code[:2]], check=True, env=env, stdout=subprocess.DEVNULL)
+
+
 def build():
     pages = sorted((SITE / "src").glob("ch*.html"))
     nums = [int(p.stem[2:]) for p in pages]
@@ -49,23 +67,23 @@ def build():
         s = s.replace(SRC_LOGO, f'<img src="{B["logo"]}" alt="{B["logo_alt"]}" data-atx-logo>')
         s = s.replace(SRC_ORG, f'<span class="org">{B["org"]}</span>' if B["org"] else "")
         s = s.replace(SRC_SERIES, B["series"])
-        s = s.replace("</head>", f'{NAV_CSS}\n<script src="gate.js"></script>\n</head>', 1)
+        s = s.replace("</head>", f'{NAV_CSS}\n</head>', 1)
         links = ['<a href="./">สารบัญแอปประจำเล่ม</a>']
         if i > 0:
             links.append(f'<a href="ch{nums[i-1]:02d}.html">บทที่ {nums[i-1]}</a>')
         if i < len(pages) - 1:
             links.append(f'<a href="ch{nums[i+1]:02d}.html">บทที่ {nums[i+1]}</a>')
         s = s.replace("<main>", '<main>\n<nav class="atx-nav" aria-label="นำทาง">' + " · ".join(links) + "</nav>", 1)
-        (DOCS / f"ch{n:02d}.html").write_text(s, encoding="utf-8")
+        code = CODES.get(f"{n:02d}")
+        if not code:
+            errors.append(f"ch{n:02d}: ไม่มีรหัสใน site/codes.local.json (ห้ามขึ้นหน้าแอปที่ไม่ล็อก)")
+            continue
+        lock(s, n, code, title_of(s))
         chapters.append((n, title_of(s)))
     if errors:
         print("\n".join(errors)); sys.exit(1)
 
-    gate = (SITE / "gate.template.js").read_text(encoding="utf-8")
-    gate = (gate.replace("__GATE_HASH__", B["gate_hash"]).replace("__BOOK__", B["book"])
-            .replace("__GATE_LOGO__", B.get("logo_stacked", B["logo"])).replace("__ALT__", B["logo_alt"])
-            .replace("__AUTHOR__", B["author"]))
-    (DOCS / "gate.js").write_text(gate, encoding="utf-8")
+    (DOCS / "gate.js").unlink(missing_ok=True)  # เลิกใช้รหัสเดียวทั้งเล่ม (6 ธ.ค. 2569)
 
     rows = "\n".join(
         f'<li><a href="ch{n:02d}.html"><span class="no">บทที่ {n}</span><span class="t">{html.escape(t)}</span></a></li>'
