@@ -50,6 +50,15 @@ def parse_quiz(md):
     return out
 
 
+def parse_cases(md):
+    """**กรณีศึกษาสำหรับข้อ 17–20** ข้อความ  คืน {เลขข้อ: (หัว, ข้อความ)}"""
+    out = {}
+    for m in re.finditer(r"^\*\*(กรณีศึกษา[^*]*?ข้อ\s*(\d+)\s*[–-]\s*(\d+))\*\*\s*(.+)$", md, re.M):
+        for k in range(int(m.group(2)), int(m.group(3)) + 1):
+            out[k] = (clean(m.group(1)), clean(m.group(4)))
+    return out
+
+
 def parse_lo(md):
     los = {}
     for line in md.splitlines():
@@ -71,6 +80,7 @@ def main(n, docpath):
     data = json.loads((ROOT / "site" / "data" / f"ch{n:02d}.json").read_text(encoding="utf-8"))
     book = {q["no"]: q for q in parse_quiz(md)}
     los = parse_lo(md)
+    cases = parse_cases(md)
     diffs, warns = [], []
     if len(book) != len(data["quiz"]):
         diffs.append(f"จำนวนข้อ: เล่ม {len(book)} แอป {len(data['quiz'])}")
@@ -84,6 +94,9 @@ def main(n, docpath):
         for j in range(4):
             if clean(q["opts"][j]) != b["opts"][j]:
                 diffs.append(f"ข้อ {q['no']} ตัวเลือก {LETTERS[j]}: เล่ม «{b['opts'][j]}» แอป «{q['opts'][j]}»")
+        bc = cases.get(q["no"], ("", ""))
+        if clean(q.get("case", "")) != bc[1] or clean(q.get("case_title", "")) != bc[0]:
+            diffs.append(f"ข้อ {q['no']} กรณีศึกษา: เล่ม «{bc[0]} {bc[1][:40]}» แอป «{q.get('case_title','')} {q.get('case','')[:40]}»")
         if q["lo"] not in los:
             diffs.append(f"ข้อ {q['no']}: {q['lo']} ไม่อยู่ในตาราง LO")
         if not q.get("why"):
@@ -95,6 +108,9 @@ def main(n, docpath):
         cite = re.compile(r"(มาตรา|ฉบับที่)\s*[\d/]+")
         if cite.search(right) and not any(cite.search(o) for o in wrong):
             warns.append(f"ข้อ {q['no']}: มีเลขมาตราหรือเลขฉบับเฉพาะตัวถูก")
+    pos = [q["ans"] for q in data["quiz"]]
+    if len(pos) >= 8 and max(pos.count(k) for k in range(4)) > -(-len(pos) // 4) + 1:
+        warns.append("ตำแหน่งเฉลยเอนไปทางใดทางหนึ่ง: " + " ".join(LETTERS[k] + str(pos.count(k)) for k in range(4)))
     for g in data.get("glossary", []):
         if not g.get("th") or not g.get("en"):
             diffs.append(f"อภิธานศัพท์: ช่องว่าง {g}")

@@ -80,3 +80,24 @@ console.log('ผ่านทุกข้อ');
   a.strictEqual(L12.classify({ kind: 'service', provider: 'foreign', doneOrUsedTH: true, eService: true, buyerVat: true }).cell, 6);
   console.log('บทที่ 12 ผ่าน');
 }
+// บทที่ 11: ตรรกะอยู่ในต้นฉบับแอป
+{
+  const fs = require('fs'), path = require('path');
+  const h = fs.readFileSync(path.join(__dirname, '../src/ch11.html'), 'utf8');
+  const code = h.slice(h.indexOf('function r2('), h.indexOf("if(typeof module!=='undefined')"));
+  const L11 = new Function(code + 'return {decide,cars,average,windowOf,fake};')();
+  // ตัวอย่าง 11.2
+  const c = L11.cars([{ price: 1200000, kind: 'sedan', purpose: 'asset' }, { price: 900000, kind: 'pickup', purpose: 'asset' },
+    { price: 1000000, kind: 'sedan', purpose: 'asset' }, { price: 1000000, kind: 'sedan', purpose: 'stock' }], 0.07);
+  a.deepStrictEqual([c.ok, c.no, c.total], [133000, 154000, 287000]);
+  // ตัวอย่าง 11.5 และอัตนัยเรื่องร้อยละ 92
+  let v = L11.average(60e6, 40e6, 350000); a.deepStrictEqual([v.ok, v.no, v.opt9], [210000, 140000, false]);
+  v = L11.average(8, 92, 500000); a.deepStrictEqual([v.ok, v.no, v.opt9], [40000, 460000, true]);
+  // ตัวอย่าง 11.3: ม.ค. 2569 ใช้ได้ถึง ก.ค. 2569 รับ ก.ย. ไม่ได้ รับ มิ.ย. ได้
+  let w = L11.windowOf(2569, 1, 2569, 9); a.deepStrictEqual([w.lastM, w.ok], [7, false]);
+  a.strictEqual(L11.windowOf(2569, 1, 2569, 6).ok, true);
+  w = L11.windowOf(2569, 4, 2569, 11); a.deepStrictEqual([w.lastM, w.ok], [10, false]);
+  // ตัวอย่าง 11.4
+  const f = L11.fake(210000, 18); a.deepStrictEqual([f.pen, f.sur, f.total], [420000, 56700, 686700]);
+  console.log('บทที่ 11 ผ่าน');
+}

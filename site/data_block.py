@@ -9,6 +9,7 @@ CSS = """<style>
 .atx-tabs button[aria-selected=true]{background:var(--accent);color:#fff}
 .atx-pane[hidden]{display:none}
 .atx-q{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.atx-case{background:#F2F7FB;border-left:4px solid #1F3864;border-radius:6px;padding:12px 14px;margin:16px 0 10px;line-height:1.7}
 .atx-q .lo{font-size:.78rem;color:var(--gate);font-weight:700}
 .atx-q .stem{font-weight:500;margin:2px 0 6px}
 .atx-q label{display:flex;gap:8px;align-items:flex-start;padding:3px 6px;border-radius:6px;cursor:pointer}
@@ -36,7 +37,7 @@ const tabs=[...document.querySelectorAll('.atx-tabs button')];
 tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.p).hidden=x!==b;});}));
 // quiz
 let answered=0,correct=0;
-$('atx-quiz').innerHTML=D.quiz.map((q,i)=>'<div class="atx-q" data-i="'+i+'"><span class="lo">ข้อ '+q.no+' · '+q.lo+' · '+esc(q.level)+'</span><div class="stem">'+esc(q.q)+'</div>'+
+$('atx-quiz').innerHTML=D.quiz.map((q,i)=>(q.case&&(i===0||D.quiz[i-1].case!==q.case)?'<div class="atx-case"><b>'+esc(q.case_title||'กรณีศึกษา')+'</b> '+esc(q.case)+'</div>':'')+'<div class="atx-q" data-i="'+i+'"><span class="lo">ข้อ '+q.no+' · '+q.lo+' · '+esc(q.level)+'</span><div class="stem">'+esc(q.q)+'</div>'+
  q.opts.map((o,j)=>'<label><input type="radio" name="atxq'+i+'" value="'+j+'"> '+L[j]+'. '+esc(o)+'</label>').join('')+'<div class="fb" hidden></div></div>').join('');
 document.querySelectorAll('.atx-q').forEach(box=>{
  box.addEventListener('change',e=>{
