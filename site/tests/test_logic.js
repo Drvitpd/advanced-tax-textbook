@@ -101,3 +101,30 @@ console.log('ผ่านทุกข้อ');
   const f = L11.fake(210000, 18); a.deepStrictEqual([f.pen, f.sur, f.total], [420000, 56700, 686700]);
   console.log('บทที่ 11 ผ่าน');
 }
+
+// ---------- บทที่ 1 ----------
+{
+  const h = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'ch01.html'), 'utf8');
+  const code = h.slice(h.indexOf('const R1 ='), h.indexOf("if (typeof module !== 'undefined'"));
+  const L = new Function(code + 'return {citTax, baseOf, marketRate, reasonableCause, openingCase, classify};')();
+  const eq = (a, b, m) => { if (Math.abs(a - b) > 0.005) { console.error('บทที่ 1 ผิด', m, a, b); process.exit(1); } };
+  eq(L.citTax({capital:5e6, revenue:25e6, profit:4e6}).tax, 605000, 'ตัวอย่าง 1.1 SME');
+  eq(L.citTax({capital:6e6, revenue:25e6, profit:4e6}).tax, 800000, 'ตัวอย่าง 1.1 ไม่ใช่ SME');
+  eq(L.citTax({capital:3e6, revenue:22e6, profit:1850000}).tax, 232500, 'ปรนัยข้อ 9');
+  eq(L.citTax({capital:4e6, revenue:32e6, profit:3500000}).tax, 700000, 'ปรนัยข้อ 10');
+  eq(L.citTax({capital:4e6, revenue:18e6, profit:2e6}).tax, 255000, 'โจทย์คำนวณ 1');
+  eq(L.citTax({capital:5.5e6, revenue:18e6, profit:2e6}).tax, 400000, 'โจทย์คำนวณ 2');
+  eq(L.baseOf('foreign_out','other',1e6).tax, 150000, 'โจทย์คำนวณ 3');
+  eq(L.baseOf('foreign_out','dividend',2e6).tax, 200000, 'ปรนัยข้อ 11');
+  eq(L.baseOf('foreign_in','remit',2e6).tax, 200000, 'โจทย์คำนวณ 4');
+  const oc = L.openingCase({principal:1e7, months:12, charged:0, source:'mixed', loanRate:6, depositRate:1.5, book:5e6, fines:30000, below:true, businessReason:false, persists:false, sbtApplies:true});
+  eq(oc.assessed, 600000, 'ดอกเบี้ยที่ประเมิน'); eq(oc.taxProfit, 5630000, 'กำไรสุทธิทางภาษี ตัวอย่าง 1.2');
+  eq(oc.cit, 1126000, 'ภาษี 1,126,000'); eq(oc.citInc, 120000, 'ภาษีเพิ่ม 120,000');
+  eq(oc.sbt, 18000, 'SBT'); eq(oc.local, 1800, 'ภาษีท้องถิ่น'); eq(oc.gross, 139800, 'รวม 139,800'); eq(oc.deduct, 3960, 'ลดภาษี 3,960'); eq(oc.net, 135840, 'ภาระสุทธิ 135,840');
+  const p5 = L.openingCase({principal:3e6, months:6, charged:0, source:'working', loanRate:6, depositRate:1.5, book:0, fines:0, below:true, businessReason:false, persists:false, sbtApplies:false});
+  eq(p5.assessed, 22500, 'โจทย์คำนวณ 5');
+  const q12 = L.openingCase({principal:8e6, months:9, charged:0, source:'relend', loanRate:5.5, depositRate:1.25, book:0, fines:0, below:true, businessReason:false, persists:false, sbtApplies:false});
+  eq(q12.assessed, 330000, 'ปรนัยข้อ 12');
+  if (L.classify({purpose:false, substance:true, explain:false, conceal:false}) !== 'avoidance' || L.classify({purpose:true, substance:true, explain:true, conceal:false}) !== 'planning' || L.classify({purpose:false, substance:false, explain:false, conceal:true}) !== 'evasion') { console.error('บทที่ 1 classify ผิด'); process.exit(1); }
+  console.log('บทที่ 1 ผ่าน');
+}

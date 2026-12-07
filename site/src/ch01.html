@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แอปบทที่ 1 ระบบภาษีเงินได้นิติบุคคลไทยและการตีความกฎหมายภาษีอากร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#15233a; --muted:#5a6678; --line:#d5dbe3;
+  --accent:#0d6466; --accent-soft:#e1efef; --gate:#a86a12; --gate-soft:#f7ecd9;
+  --ok:#2f7d32; --stop:#b3261e; --stop-soft:#f8e3e1;
+  --display:"Noto Serif Thai",Georgia,serif; --body:"Noto Sans Thai",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1620; --paper:#17212d; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2c3a4a;
+  --accent:#4fb8b4; --accent-soft:#163334; --gate:#e2a54a; --gate-soft:#3a2c14;
+  --ok:#74c27a; --stop:#f08a80; --stop-soft:#3c1d1b; color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.65;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:12px;background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:14px}
+.brand img{height:40px;width:auto;display:block}
+.brand .org{font-family:var(--display);font-weight:700;font-size:1.15rem;color:#15233a;border-left:2px solid #d5dbe3;padding-left:12px;line-height:1.2}
+header h1{font-family:var(--display);font-size:1.7rem;line-height:1.3;margin:0 0 6px;text-wrap:balance}
+header p{margin:0 0 10px;color:var(--muted);max-width:70ch}
+.note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--gate);padding:4px 10px;background:var(--gate-soft);border-radius:0 6px 6px 0}
+section.lab{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px}
+section.lab h2{font-family:var(--display);font-size:1.25rem;margin:0 0 4px}
+.lab-tag{font-size:.8rem;color:var(--accent);font-weight:700}
+.lab > p{margin:4px 0 14px;color:var(--muted);max-width:72ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 10px}
+legend{font-weight:700;font-size:.92rem;padding:0 4px}
+label.opt{display:flex;gap:8px;align-items:flex-start;padding:2px 0;cursor:pointer;font-size:.95rem}
+.gate{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px}
+.gate .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--muted)}
+.gate.pass{border-color:var(--ok)} .gate.pass .dot{background:var(--ok)}
+.gate.stop{border-color:var(--stop);background:var(--stop-soft)} .gate.stop .dot{background:var(--stop)}
+.gate.skip{opacity:.45}
+.gate b{display:block} .gate small{color:var(--muted)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:.95rem}
+.num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.num label{display:block;font-size:.85rem;color:var(--muted)}
+.num input{width:100%;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.82rem;color:var(--muted)}
+td.n,th.n{text-align:right}
+tr.total td{font-weight:700;border-top:2px solid var(--line)}
+select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+.mark{font-weight:700;white-space:nowrap}
+.mark.ok{color:var(--ok)} .mark.no{color:var(--stop)}
+button{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gate);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+textarea{width:100%;min-height:220px;font:inherit;font-size:.9rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.q{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.q .stem{font-weight:500;margin-bottom:6px}
+.q .lo{font-size:.78rem;color:var(--gate);font-weight:700}
+.q .fb{margin-top:6px;font-size:.92rem;padding:6px 10px;border-radius:6px;display:none}
+.q .fb.show{display:block}
+.q .fb.ok{background:var(--accent-soft)} .q .fb.no{background:var(--stop-soft)}
+.score{font-weight:700}
+footer{font-size:.85rem;color:var(--muted)}
+footer ul{padding-left:20px}
+.dim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.dim div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.88rem}
+.dim .pass{border-color:var(--ok)} .dim .fail{border-color:var(--stop);background:var(--stop-soft)} .dim .na{opacity:.6}
+.dim b{display:block}
+input[type=date]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%}
+.cols>div{min-width:0} fieldset{min-width:0} .num input{min-width:0}
+</style></head><body>
+<main>
+<header>
+  <div class="brand"><img src="logo.png" alt="Dr VIT"><span class="org">Siam edu.</span></div>
+  <h1>แอปบทที่ 1 ระบบภาษีเงินได้นิติบุคคลไทยและการตีความกฎหมายภาษีอากร</h1>
+  <p>แอปนี้ใช้คู่กับบทที่ 1 ฝึกคำนวณภาษีเงินได้นิติบุคคลตามอัตรา SME และอัตราทั่วไป เลือกฐานภาษีจากสถานะผู้มีเงินได้ ทดสอบ "เหตุอันสมควร" ตามมาตรา 65 ทวิ (4) พร้อมคำนวณภาระภาษีของกรณีเปิดบท และแยกการวางแผนภาษีอากร การหลบหลีกภาษีอากร กับการหนีภาษีอากร</p>
+  <p class="note">ตัวเลขในแอปเป็นข้อมูลจำลองตามตัวอย่างในบท ใช้เพื่อการสอน ห้ามนำข้อมูลผู้ตอบจริงหรือข้อมูลของลูกค้าใส่แอปหรือ GenAI</p>
+</header>
+
+<section class="lab"><span class="lab-tag">ใบงาน 1 · LO4</span><h2>อัตราภาษีขั้นบันไดสำหรับ SME (หัวข้อ 1.4.3 และตัวอย่าง 1.1)</h2>
+<p>ใส่ทุนชำระแล้วในวันสุดท้ายของรอบระยะเวลาบัญชี รายได้จากการขายสินค้าและการให้บริการ และกำไรสุทธิทางภาษี แอปตรวจเงื่อนไขทั้งสองข้อแล้วคำนวณภาษีทีละขั้น และเทียบกับอัตราร้อยละ 20</p>
+<div class="cols"><div>
+<div class="num"><label>ทุนชำระแล้ว ณ วันสิ้นรอบ (บาท)<input id="s_c" type="number" value="5000000"></label><label>รายได้จากการขายและบริการ (บาท)<input id="s_r" type="number" value="25000000"></label>
+<label>กำไรสุทธิทางภาษี (บาท)<input id="s_p" type="number" value="4000000"></label></div>
+</div><div><div class="tbl"><table id="t1"></table></div><div class="verdict" id="v1"></div></div></div>
+</section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 2 · LO4</span><h2>ลำดับการตัดสินใจฐานภาษี (หัวข้อ 1.4.2 และแผนภาพ 1.1)</h2>
+<p>ตอบคำถามจากบนลงล่าง คำตอบ "ใช่" ข้อแรกคือฐานภาษีที่ใช้ แล้วใส่จำนวนเงินเพื่อคำนวณภาษี</p>
+<div class="cols"><div>
+<fieldset><legend>สถานะผู้มีเงินได้</legend>
+<label class="opt"><input type="radio" name="b_k" value="thai"> บริษัทหรือห้างหุ้นส่วนนิติบุคคลไทย</label>
+<label class="opt"><input type="radio" name="b_k" value="foreign_in"> บริษัทต่างประเทศที่ประกอบกิจการในไทย</label>
+<label class="opt"><input type="radio" name="b_k" value="foreign_out" checked> บริษัทต่างประเทศที่มิได้ประกอบกิจการในไทย ได้รับเงินได้ตามมาตรา 40 (2)–(6)</label>
+<label class="opt"><input type="radio" name="b_k" value="foundation"> มูลนิธิหรือสมาคมที่มีรายได้ไม่ได้รับยกเว้น</label></fieldset>
+<fieldset id="b_sub"><legend>รายละเอียด</legend>
+<label class="opt" data-k="foreign_in"><input type="radio" name="b_s" value="profit" checked> ภาษีจากกำไรสุทธิของสาขา</label>
+<label class="opt" data-k="foreign_in"><input type="radio" name="b_s" value="transport"> ประกอบกิจการขนส่งระหว่างประเทศ</label>
+<label class="opt" data-k="foreign_in"><input type="radio" name="b_s" value="remit"> จำหน่ายเงินกำไรออกนอกประเทศ</label>
+<label class="opt" data-k="foreign_out"><input type="radio" name="b_s" value="other" checked> ค่าสิทธิ ดอกเบี้ย หรือเงินได้อื่นตามมาตรา 40 (2)–(6)</label>
+<label class="opt" data-k="foreign_out"><input type="radio" name="b_s" value="dividend"> เงินปันผล</label>
+<label class="opt" data-k="foundation"><input type="radio" name="b_s" value="f8"> เงินได้ตามมาตรา 40 (8)</label>
+<label class="opt" data-k="foundation"><input type="radio" name="b_s" value="f17"> เงินได้ตามมาตรา 40 (1)–(7)</label>
+</fieldset>
+<div class="num"><label>จำนวนเงินตามฐาน (บาท)<input id="b_a" type="number" value="1000000"></label></div>
+</div><div><div class="tbl"><table id="t2"></table></div><div class="verdict" id="v2"></div></div></div>
+</section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 3 · LO5 LO4</span><h2>เหตุอันสมควร ราคาตลาด และภาระภาษีของกรณีเปิดบท (หัวข้อ 1.6 และตัวอย่าง 1.2)</h2>
+<p>ตอบเกณฑ์สี่ขั้นที่ผู้เขียนสกัดจากคำวินิจฉัย เลือกแหล่งเงินเพื่อกำหนดอัตราตลาด แล้วดูผลต่อกำไรสุทธิทางภาษี ภาษีธุรกิจเฉพาะ และภาระสุทธิ ค่าตั้งต้นตรงกับกรณีบริษัท สยามวัสดุก่อสร้าง จำกัด</p>
+<div class="cols"><div>
+<fieldset><legend>ขั้นที่ 1–3 เหตุอันสมควร</legend>
+<label class="opt"><input type="checkbox" id="g1" checked> 1. ให้กู้โดยไม่คิดดอกเบี้ยหรือต่ำกว่าราคาตลาด</label>
+<label class="opt"><input type="checkbox" id="g2"> 2. มีเหตุผลทางธุรกิจที่พิสูจน์ได้ เช่น ระเบียบสวัสดิการเป็นลายลักษณ์อักษรที่ใช้กับพนักงานทุกคนเท่าเทียมกัน</label>
+<label class="opt"><input type="checkbox" id="g3"> 3. เหตุผลนั้นยังคงอยู่ตลอดอายุเงินกู้</label></fieldset>
+<fieldset><legend>ขั้นที่ 4 แหล่งเงินและราคาตลาด</legend>
+<label class="opt"><input type="radio" name="m_s" value="relend"> กู้มาเพื่อให้กู้ต่อโดยเฉพาะ (ใช้อัตราเงินกู้เงื่อนไขเดียวกัน)</label>
+<label class="opt"><input type="radio" name="m_s" value="working"> เงินทุนหมุนเวียนของบริษัท (ไม่ต่ำกว่าอัตราดอกเบี้ยเงินฝากประจำ)</label>
+<label class="opt"><input type="radio" name="m_s" value="mixed" checked> แหล่งเงินปนกันจนแยกไม่ได้ (ใช้อัตราที่บริษัทกู้มา)</label>
+<div class="num"><label>เงินให้กู้ (บาท)<input id="m_p" type="number" value="10000000"></label><label>จำนวนเดือนในรอบบัญชี<input id="m_m" type="number" value="12" min="0" max="12"></label>
+<label>อัตราที่คิดจริง (ร้อยละต่อปี)<input id="m_c" type="number" value="0" step="0.01"></label><label>อัตราที่บริษัทกู้มา (ร้อยละต่อปี)<input id="m_l" type="number" value="6" step="0.01"></label>
+<label>อัตราดอกเบี้ยเงินฝากประจำ (ร้อยละต่อปี)<input id="m_d" type="number" value="1.5" step="0.01"></label></div></fieldset>
+<fieldset><legend>ผลต่อกำไรและภาษี</legend>
+<div class="num"><label>กำไรสุทธิตามงบการเงิน (บาท)<input id="m_b" type="number" value="5000000"></label><label>เบี้ยปรับและเงินเพิ่มที่บันทึกเป็นค่าใช้จ่าย (บาท)<input id="m_f" type="number" value="30000"></label></div>
+<label class="opt"><input type="checkbox" id="m_sbt" checked> ดอกเบี้ยที่ประเมินต้องเสียภาษีธุรกิจเฉพาะตามมาตรา 91/2 (5)</label></fieldset>
+</div><div><div id="g_out"></div><div class="tbl"><table id="t3"></table></div><div class="verdict" id="v3"></div></div></div>
+</section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 4 · LO6</span><h2>วางแผน หลบหลีก หรือหนีภาษี (หัวข้อ 1.10)</h2>
+<p>เลือกธุรกรรมตัวอย่างหรือตอบคำถามทดสอบสามข้อเอง แอปจัดพฤติกรรมตามตาราง 1.10 และบอกผลทางกฎหมาย</p>
+<div class="cols"><div>
+<fieldset><legend>ธุรกรรมตัวอย่าง</legend><select id="p_t" style="width:100%"></select></fieldset>
+<fieldset><legend>คำถามทดสอบ</legend>
+<label class="opt"><input type="checkbox" id="p1"> 1. หากไม่มีประโยชน์ทางภาษี ธุรกรรมนี้ยังควรทำ</label>
+<label class="opt"><input type="checkbox" id="p2"> 2. เนื้อหาทางเศรษฐกิจตรงกับเอกสารสัญญา</label>
+<label class="opt"><input type="checkbox" id="p3"> 3. อธิบายธุรกรรมทั้งหมดต่อเจ้าพนักงานประเมินด้วยเอกสารได้</label>
+<label class="opt"><input type="checkbox" id="p4"> ปกปิดข้อเท็จจริง แสดงเท็จ หรือใช้เอกสารปลอม</label></fieldset>
+</div><div><div class="verdict" id="v4"></div></div></div>
+</section>
+
+<!--ATX:DATA-->
+
+<footer>
+<p>ที่มาของตัวเลขตั้งต้น: ตัวอย่าง 1.1 (กำไรสุทธิ 4,000,000 บาท ภาษี 605,000 บาทเทียบ 800,000 บาท) ตัวอย่าง 1.2 และกรณีเปิดบท (ดอกเบี้ยที่ประเมิน 600,000 บาท ภาษีเงินได้นิติบุคคลเพิ่ม 120,000 บาท ภาระสุทธิ 135,840 บาท) และโจทย์คำนวณข้อ 3–5</p>
+<ul><li>อัตราตลาดตามแหล่งเงินเป็นแนวหนังสือตอบข้อหารือ กค 0702/7061 และ กค 0702/8010 ซึ่งในบทยังค้างตรวจวันที่และชื่อเรื่องของ กค 0702/7061</li><li>เกณฑ์สี่ขั้นและการจัดพฤติกรรมในใบงาน 4 เป็นข้อสังเคราะห์ของผู้เขียน ไม่ใช่ถ้อยคำของกฎหมาย</li></ul>
+</footer>
+</main>
+<script>
+// ตรรกะใบงานบทที่ 1 (ฟังก์ชันบริสุทธิ์) ใช้ทั้งในหน้าแอปและทดสอบด้วย node
+const R1 = { cit: 0.20, sme: { capital: 5e6, revenue: 30e6, exempt: 3e5, mid: 3e6, rate: 0.15 }, sbt: 0.03, local: 0.10 };
+const r2 = x => Math.round(x * 100) / 100;
+
+// ใบงาน 1: อัตรา SME (หัวข้อ 1.4.3)
+function citTax(o) {
+  // o: {capital, revenue, profit}
+  const p = Math.max(o.profit, 0), S = R1.sme;
+  const sme = o.capital <= S.capital && o.revenue <= S.revenue;
+  const flat = r2(p * R1.cit);
+  const bands = [
+    { label: '300,000 บาทแรก', amt: Math.min(p, S.exempt), rate: 0 },
+    { label: 'ส่วนที่เกิน 300,000 บาท ถึง 3,000,000 บาท', amt: Math.max(Math.min(p, S.mid) - S.exempt, 0), rate: S.rate },
+    { label: 'ส่วนที่เกิน 3,000,000 บาท', amt: Math.max(p - S.mid, 0), rate: R1.cit }
+  ].map(b => ({ ...b, tax: r2(b.amt * b.rate) }));
+  const smeTax = r2(bands.reduce((a, b) => a + b.tax, 0));
+  return { sme, bands, smeTax, flat, tax: sme ? smeTax : flat, saving: r2(flat - smeTax) };
+}
+
+// ใบงาน 2: ฐานภาษีห้าฐาน (หัวข้อ 1.4.2)
+function baseOf(kind, sub, amount, capital, revenue) {
+  if (kind === 'thai' || (kind === 'foreign_in' && sub === 'profit')) {
+    const t = kind === 'thai' ? citTax({ capital, revenue, profit: amount }) : { tax: r2(amount * R1.cit), sme: false };
+    return { base: 'กำไรสุทธิ', rate: t.sme ? 'อัตรา SME' : '20%', law: 'มาตรา 65 และบัญชีอัตราภาษีเงินได้ท้ายหมวด 3', tax: t.tax, payer: 'ผู้มีเงินได้ยื่น ภ.ง.ด.50' };
+  }
+  if (kind === 'foreign_in' && sub === 'transport') return { base: 'ยอดรายรับก่อนหักรายจ่าย', rate: '3%', law: 'มาตรา 66 และ 67', tax: r2(amount * 0.03), payer: 'ผู้มีเงินได้' };
+  if (kind === 'foreign_in' && sub === 'remit') return { base: 'เงินกำไรที่จำหน่ายออกนอกประเทศ', rate: '10%', law: 'มาตรา 70 ทวิ', tax: r2(amount * 0.10), payer: 'ผู้จำหน่ายเงินกำไร' };
+  if (kind === 'foreign_out') { const d = sub === 'dividend'; return { base: 'เงินได้ที่จ่ายจากหรือในประเทศไทย', rate: d ? '10%' : '15%', law: 'มาตรา 70', tax: r2(amount * (d ? 0.10 : 0.15)), payer: 'ผู้จ่ายหักภาษี ณ ที่จ่ายและนำส่ง' }; }
+  if (kind === 'foundation') { const e = sub === 'f8'; return { base: 'รายได้ก่อนหักรายจ่าย', rate: e ? '2%' : '10%', law: 'บัญชีอัตราภาษีเงินได้ท้ายหมวด 3', tax: r2(amount * (e ? 0.02 : 0.10)), payer: 'มูลนิธิหรือสมาคม' }; }
+  return null;
+}
+
+// ใบงาน 3: เหตุอันสมควรและราคาตลาด (หัวข้อ 1.6) ภาระภาษี (ตัวอย่าง 1.2 และคำตอบกรณีเปิดบท)
+function marketRate(source, loanRate, depositRate) {
+  return source === 'working' ? depositRate : loanRate; // relend และ mixed ใช้อัตราที่กู้มา
+}
+function reasonableCause(below, businessReason, persists) {
+  if (!below) return { assess: false, step: 1 };
+  if (!businessReason) return { assess: true, step: 2 };
+  if (!persists) return { assess: true, step: 3 };
+  return { assess: false, step: 4 };
+}
+function openingCase(o) {
+  // o: {principal, months, charged, source, loanRate, depositRate, book, fines, below, businessReason, persists, sbtApplies}
+  const rc = reasonableCause(o.below, o.businessReason, o.persists);
+  const rate = marketRate(o.source, o.loanRate, o.depositRate);
+  const marketI = r2(o.principal * rate / 100 * o.months / 12);
+  const actual = r2(o.principal * o.charged / 100 * o.months / 12);
+  const assessed = rc.assess ? Math.max(r2(marketI - actual), 0) : 0;
+  const taxProfit = r2(o.book + assessed + o.fines);
+  const cit = r2(taxProfit * R1.cit), citWithout = r2((o.book + o.fines) * R1.cit), citInc = r2(cit - citWithout);
+  const sbt = o.sbtApplies && rc.assess ? r2(marketI * R1.sbt) : 0, local = r2(sbt * R1.local);
+  const deduct = r2((sbt + local) * R1.cit);
+  return { rc, rate, marketI, actual, assessed, taxProfit, cit, citWithout, citInc, sbt, local, gross: r2(citInc + sbt + local), deduct, net: r2(citInc + sbt + local - deduct) };
+}
+
+// ใบงาน 4: จัดพฤติกรรม (ตาราง 1.10)
+function classify(o) {
+  // o: {purpose, substance, explain, conceal}
+  if (o.conceal) return 'evasion';
+  if (o.purpose && o.substance && o.explain) return 'planning';
+  return 'avoidance';
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { citTax, baseOf, marketRate, reasonableCause, openingCase, classify, R1 };
+
+const $=id=>document.getElementById(id), v=id=>+$(id).value||0, f=n=>n.toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2});
+const rd=n=>document.querySelector('[name='+n+']:checked').value;
+function w1(){
+ const r=citTax({capital:v('s_c'),revenue:v('s_r'),profit:v('s_p')});
+ $('t1').innerHTML='<thead><tr><th>ขั้นกำไรสุทธิ</th><th class="n">จำนวน</th><th class="n">อัตรา</th><th class="n">ภาษี SME</th></tr></thead>'+
+  r.bands.map(b=>'<tr><td>'+b.label+'</td><td class="n">'+f(b.amt)+'</td><td class="n">'+(b.rate*100)+'%</td><td class="n">'+f(b.tax)+'</td></tr>').join('')+
+  '<tr class="total"><td colspan="3">ภาษีตามอัตรา SME</td><td class="n">'+f(r.smeTax)+'</td></tr><tr><td colspan="3">ภาษีตามอัตราร้อยละ 20</td><td class="n">'+f(r.flat)+'</td></tr>';
+ $('v1').textContent=r.sme?('เข้าเงื่อนไข SME ทั้งสองข้อ ภาษี '+f(r.tax)+' บาท ต่ำกว่าอัตราร้อยละ 20 อยู่ '+f(r.saving)+' บาท ตรวจเงื่อนไขซ้ำทุกรอบ เพราะการเพิ่มทุนก่อนวันสิ้นรอบทำให้สิทธิหมดไปทั้งรอบ')
+  :('ไม่เข้าเงื่อนไข SME ('+(v('s_c')>R1.sme.capital?'ทุนชำระแล้วเกิน 5 ล้านบาท':'')+(v('s_c')>R1.sme.capital&&v('s_r')>R1.sme.revenue?' และ ':'')+(v('s_r')>R1.sme.revenue?'รายได้เกิน 30 ล้านบาท':'')+') ใช้อัตราร้อยละ 20 ภาษี '+f(r.tax)+' บาท');
+}
+function w2(){
+ const k=rd('b_k');
+ document.querySelectorAll('#b_sub label').forEach(l=>{l.style.display=l.dataset.k===k?'':'none'});
+ const vis=[...document.querySelectorAll('#b_sub label')].filter(l=>l.dataset.k===k);
+ $('b_sub').style.display=vis.length?'':'none';
+ if(vis.length&&!vis.some(l=>l.querySelector('input').checked)) vis[0].querySelector('input').checked=true;
+ const sub=vis.length?vis.find(l=>l.querySelector('input').checked).querySelector('input').value:'';
+ const r=baseOf(k,sub,v('b_a'),v('s_c'),v('s_r'));
+ $('t2').innerHTML='<tr><td>ฐานภาษี</td><td>'+r.base+'</td></tr><tr><td>อัตรา</td><td>'+r.rate+'</td></tr><tr><td>หลักกฎหมาย</td><td>'+r.law+'</td></tr><tr><td>ผู้มีหน้าที่</td><td>'+r.payer+'</td></tr><tr class="total"><td>ภาษี (บาท)</td><td class="n">'+f(r.tax)+'</td></tr>';
+ $('v2').textContent=k==='thai'?'บริษัทไทยใช้อัตรา SME หรือร้อยละ 20 ตามทุนและรายได้ที่ใส่ในใบงาน 1':k==='foreign_out'?'ผู้จ่ายมีหน้าที่หักและนำส่ง ถ้าไม่หักต้องรับผิดร่วมกับผู้รับ (บทที่ 9 และ 14) อัตราอาจลดลงตามอนุสัญญาภาษีซ้อน':'ฐานอื่นนอกจากกำไรสุทธิของบริษัทไทยอธิบายต่อในบทที่ 9 และ 14';
+}
+function w3(){
+ const o={principal:v('m_p'),months:v('m_m'),charged:v('m_c'),source:rd('m_s'),loanRate:v('m_l'),depositRate:v('m_d'),book:v('m_b'),fines:v('m_f'),below:$('g1').checked,businessReason:$('g2').checked,persists:$('g3').checked,sbtApplies:$('m_sbt').checked};
+ const r=openingCase(o);
+ const steps=['ธุรกรรมไม่มีค่าตอบแทนหรือต่ำกว่าตลาด','มีเหตุผลทางธุรกิจที่พิสูจน์ได้','เหตุผลคงอยู่ตลอดอายุธุรกรรม','ราคาตลาดและภาษีอื่นที่ตามมา'];
+ const ok=[o.below,o.businessReason,o.persists,true];
+ $('g_out').innerHTML=steps.map((s,i)=>{const n=i+1;let c,t;
+  if(n<4){ if(n<r.rc.step||(!r.rc.assess&&n<=r.rc.step&&r.rc.step<4)&&ok[i]){c='pass';t='ใช่'} else if(n===r.rc.step&&r.rc.assess){c='stop';t='ไม่ใช่ จึงไม่มีเหตุอันสมควร'} else if(n===r.rc.step&&!r.rc.assess){c='pass';t='ไม่ใช่ มาตรา 65 ทวิ (4) ไม่ใช้บังคับ'} else {c='skip';t='ไม่ต้องพิจารณาต่อ'} }
+  else { if(r.rc.assess){c='stop';t='ประเมินดอกเบี้ยตามอัตราร้อยละ '+f(r.rate)+' ต่อปี และตรวจภาษีธุรกิจเฉพาะ'} else {c='skip';t='ไม่ต้องประเมิน'} }
+  return '<div class="gate '+c+'"><div class="dot">'+n+'</div><div><b>'+s+'</b><small>'+t+'</small></div></div>'}).join('');
+ $('t3').innerHTML='<tr><td>อัตราตลาดที่ใช้ (ร้อยละต่อปี)</td><td class="n">'+f(r.rate)+'</td></tr><tr><td>ดอกเบี้ยตามราคาตลาด</td><td class="n">'+f(r.marketI)+'</td></tr><tr><td>ดอกเบี้ยที่คิดจริง</td><td class="n">'+f(r.actual)+'</td></tr>'+
+  '<tr><td>ดอกเบี้ยที่ประเมินเพิ่มตามมาตรา 65 ทวิ (4)</td><td class="n">'+f(r.assessed)+'</td></tr><tr><td>กำไรสุทธิทางภาษี</td><td class="n">'+f(r.taxProfit)+'</td></tr>'+
+  '<tr><td>ภาษีเงินได้นิติบุคคลเพิ่มขึ้น</td><td class="n">'+f(r.citInc)+'</td></tr><tr><td>ภาษีธุรกิจเฉพาะร้อยละ 3</td><td class="n">'+f(r.sbt)+'</td></tr><tr><td>ภาษีท้องถิ่นร้อยละ 10 ของภาษีธุรกิจเฉพาะ</td><td class="n">'+f(r.local)+'</td></tr>'+
+  '<tr><td>รวมก่อนนำภาษีธุรกิจเฉพาะไปหักเป็นรายจ่าย</td><td class="n">'+f(r.gross)+'</td></tr><tr><td>หัก ภาษีเงินได้ที่ลดลงจากรายจ่ายภาษีธุรกิจเฉพาะ</td><td class="n">('+f(r.deduct)+')</td></tr><tr class="total"><td>ภาระสุทธิก่อนเบี้ยปรับและเงินเพิ่ม</td><td class="n">'+f(r.net)+'</td></tr>';
+ $('v3').textContent=r.rc.assess?('ไม่มีเหตุอันสมควรที่ขั้นที่ '+r.rc.step+' เจ้าพนักงานประเมินดอกเบี้ยตามราคาตลาดได้ ดอกเบี้ยที่ประเมินเป็นผลแตกต่างถาวร และเบี้ยปรับกับเงินเพิ่มเป็นรายจ่ายต้องห้ามตามมาตรา 65 ตรี (6)'):(o.below?'มีเหตุอันสมควรครบสามขั้น เจ้าพนักงานไม่มีอำนาจประเมินดอกเบี้ยตามมาตรา 65 ทวิ (4) แต่บริษัทต้องเก็บระเบียบและเอกสารไว้พิสูจน์':'คิดดอกเบี้ยไม่ต่ำกว่าราคาตลาด มาตรา 65 ทวิ (4) ไม่ใช้บังคับ');
+}
+const CASES=[
+ {t:'ให้กรรมการกู้โดยไม่คิดดอกเบี้ยแทนการจ่ายค่าตอบแทน (กรณีเปิดบท)',a:[0,1,0,0]},
+ {t:'ใช้สิทธิหักรายจ่ายเพิ่มตามพระราชกฤษฎีกาที่รัฐส่งเสริม พร้อมเอกสารครบ',a:[1,1,1,0]},
+ {t:'ขายที่ดินให้บริษัทของผู้ถือหุ้นใหญ่ต่ำกว่าราคาตลาดมาก เพื่อลดกำไรปีนี้',a:[0,1,1,0]},
+ {t:'ไม่บันทึกรายได้บางส่วนและใช้ใบกำกับภาษีที่ไม่มีการซื้อขายจริง',a:[0,0,0,1]},
+ {t:'ตอบคำถามเอง',a:null}];
+const P1={planning:['การวางแผนภาษีอากร (Tax Planning)','ชอบด้วยกฎหมาย ใช้สิทธิตามที่กฎหมายตั้งใจให้ และเนื้อหาตรงกับรูปแบบ'],
+ avoidance:['การหลบหลีกภาษีอากร (Tax Avoidance) แบบที่ยอมรับไม่ได้','ถูกตามตัวอักษรแต่ขัดเจตนารมณ์ เจ้าพนักงานอาจประเมินตามบทเฉพาะ เช่น มาตรา 65 ทวิ (4) หรือ 71 ทวิ พร้อมเบี้ยปรับและเงินเพิ่ม แต่ไม่ใช่ความผิดอาญาตามมาตรา 37 เมื่อไม่มีการปกปิดหรือแสดงเท็จ'],
+ evasion:['การหนีภาษีอากร (Tax Evasion)','มีความรับผิดทางอาญาตามมาตรา 37 มาตรา 37 ทวิ และมาตรา 90/4 นอกเหนือจากภาษีที่ต้องชำระ']};
+function w4(fromSelect){
+ const c=CASES[+$('p_t').value];
+ if(fromSelect&&c.a) ['p1','p2','p3','p4'].forEach((id,i)=>$(id).checked=!!c.a[i]);
+ const k=classify({purpose:$('p1').checked,substance:$('p2').checked,explain:$('p3').checked,conceal:$('p4').checked});
+ $('v4').innerHTML='<b>'+P1[k][0]+'</b><br>'+P1[k][1];
+}
+$('p_t').innerHTML=CASES.map((c,i)=>'<option value="'+i+'">'+c.t+'</option>').join('');
+['s_c','s_r','s_p'].forEach(id=>$(id).addEventListener('input',()=>{w1();w2()}));
+document.querySelectorAll('[name=b_k],[name=b_s],#b_a').forEach(e=>e.addEventListener('input',w2));
+document.querySelectorAll('[name=b_k],[name=b_s]').forEach(e=>e.addEventListener('change',w2));
+document.querySelectorAll('#g1,#g2,#g3,[name=m_s],#m_p,#m_m,#m_c,#m_l,#m_d,#m_b,#m_f,#m_sbt').forEach(e=>{e.addEventListener('input',w3);e.addEventListener('change',w3)});
+$('p_t').addEventListener('change',()=>w4(true));
+['p1','p2','p3','p4'].forEach(id=>$(id).addEventListener('change',()=>{$('p_t').value=CASES.length-1;w4(false)}));
+w1();w2();w3();w4(true);
+</script>
+</body>
+</html>
