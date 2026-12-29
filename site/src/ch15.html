@@ -89,7 +89,7 @@ input[type=date]{font:inherit;padding:5px 8px;border:1px solid var(--line);borde
 <p>กรอกรายได้ตามงบการเงินรวมของกลุ่มสี่รอบก่อน และอัตราภาษีที่แท้จริงของไทย แอปบอกว่ากลุ่มไปถึงขั้นใด</p>
 <div class="cols"><div>
 <div class="num"><label>รายได้รวมรอบก่อน 1 (ล้านยูโร)<input id="r1" type="number" value="1200"></label><label>รอบก่อน 2<input id="r2" type="number" value="1180"></label><label>รอบก่อน 3<input id="r3" type="number" value="1150"></label><label>รอบก่อน 4<input id="r4" type="number" value="1100"></label></div>
-<fieldset><legend>ตำแหน่งของบริษัทไทยในกลุ่ม</legend><label class="opt"><input type="radio" name="role" value="sub" checked> บริษัทลูก</label><label class="opt"><input type="radio" name="role" value="upe"> บริษัทแม่ลำดับสูงสุด</label></fieldset>
+<fieldset><legend>ตำแหน่งของบริษัทไทยในกลุ่ม</legend><label class="opt"><input type="radio" name="role" value="sub" checked> บริษัทลูก</label><label class="opt"><input type="radio" name="role" value="upe"> นิติบุคคลแม่ลำดับสูงสุด</label></fieldset>
 <div class="num"><label>ETR ของไทย (ร้อยละ)<input id="e1" type="number" value="5" step="0.1"></label></div>
 </div><div id="g1"></div></div></section>
 
@@ -156,7 +156,7 @@ function w1(){const r=fiveStep([v('r1'),v('r2'),v('r3'),v('r4')],v('e1'));const 
 const g=(cls,no,t,s)=>'<div class="gate '+cls+'"><div class="dot">'+no+'</div><div><b>'+t+'</b><small>'+s+'</small></div></div>';
 let h=g(r.inScope?'pass':'stop',1,'เกณฑ์กลุ่ม',r.inScope?'ถึง 750 ล้านยูโร '+r.count+' จาก 4 รอบ อยู่ในบังคับมาตรา 26':'ถึงเกณฑ์เพียง '+r.count+' รอบ ไม่อยู่ในบังคับ');
 if(!r.inScope){$('g1').innerHTML=h+g('skip',2,'ตำแหน่งของไทย','ไม่ต้องพิจารณา')+g('skip',3,'ETR','ไม่ต้องพิจารณา')+g('skip',4,'ผู้เก็บ','ไม่ต้องพิจารณา')+g('skip',5,'การยื่น','ไม่มีหน้าที่');return}
-h+=g('pass',2,'ตำแหน่งของไทย',role==='upe'?'บริษัทแม่ลำดับสูงสุด ต้องดูภาษีส่วนเพิ่มต่างประเทศของบริษัทลูกด้วย (15.5.3)':'บริษัทลูก ไทยเก็บภาษีส่วนเพิ่มในประเทศจากหน่วยในไทย');
+h+=g('pass',2,'ตำแหน่งของไทย',role==='upe'?'นิติบุคคลแม่ลำดับสูงสุด ต้องดูภาษีส่วนเพิ่มต่างประเทศของบริษัทลูกด้วย (15.5.3)':'บริษัทลูก ไทยเก็บภาษีส่วนเพิ่มในประเทศจากหน่วยในไทย');
 h+=g(r.below?'stop':'pass',3,'ETR ของไทย',r.below?'ร้อยละ '+v('e1')+' ต่ำกว่าร้อยละ 15 มีภาษีส่วนเพิ่ม':'ถึงร้อยละ 15 ไม่มีภาษีส่วนเพิ่ม');
 h+=g(r.below?'pass':'skip',4,'ผู้เก็บ',r.below?'ไทยเก็บก่อนตามมาตรา 52 ประเทศบริษัทแม่ไม่เก็บซ้ำ (QDMTT Safe Harbour)':'ไม่มีภาษีให้เก็บ');
 h+=g('pass',5,'การยื่น','ยื่นแบบแจ้ง GIR และแบบแสดงรายการตามมาตรา 54 ถึง 58 แม้ไม่มีภาษีส่วนเพิ่ม');$('g1').innerHTML=h}
