@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แอปบทที่ 16 การวางแผนภาษี การตรวจสอบ การประเมิน และกรณีบูรณาการ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#15233a; --muted:#5a6678; --line:#d5dbe3;
+  --accent:#0d6466; --accent-soft:#e1efef; --gate:#a86a12; --gate-soft:#f7ecd9;
+  --ok:#2f7d32; --stop:#b3261e; --stop-soft:#f8e3e1;
+  --display:"Noto Serif Thai",Georgia,serif; --body:"Noto Sans Thai",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1620; --paper:#17212d; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2c3a4a;
+  --accent:#4fb8b4; --accent-soft:#163334; --gate:#e2a54a; --gate-soft:#3a2c14;
+  --ok:#74c27a; --stop:#f08a80; --stop-soft:#3c1d1b; color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.65;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:12px;background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:14px}
+.brand img{height:40px;width:auto;display:block}
+.brand .org{font-family:var(--display);font-weight:700;font-size:1.15rem;color:#15233a;border-left:2px solid #d5dbe3;padding-left:12px;line-height:1.2}
+header h1{font-family:var(--display);font-size:1.7rem;line-height:1.3;margin:0 0 6px;text-wrap:balance}
+header p{margin:0 0 10px;color:var(--muted);max-width:70ch}
+.note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--gate);padding:4px 10px;background:var(--gate-soft);border-radius:0 6px 6px 0}
+section.lab{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px}
+section.lab h2{font-family:var(--display);font-size:1.25rem;margin:0 0 4px}
+.lab-tag{font-size:.8rem;color:var(--accent);font-weight:700}
+.lab > p{margin:4px 0 14px;color:var(--muted);max-width:72ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 10px}
+legend{font-weight:700;font-size:.92rem;padding:0 4px}
+label.opt{display:flex;gap:8px;align-items:flex-start;padding:2px 0;cursor:pointer;font-size:.95rem}
+.gate{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px}
+.gate .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--muted)}
+.gate.pass{border-color:var(--ok)} .gate.pass .dot{background:var(--ok)}
+.gate.stop{border-color:var(--stop);background:var(--stop-soft)} .gate.stop .dot{background:var(--stop)}
+.gate.skip{opacity:.45}
+.gate b{display:block} .gate small{color:var(--muted)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:.95rem}
+.num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.num label{display:block;font-size:.85rem;color:var(--muted)}
+.num input{width:100%;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.82rem;color:var(--muted)}
+td.n,th.n{text-align:right}
+tr.total td{font-weight:700;border-top:2px solid var(--line)}
+select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+.mark{font-weight:700;white-space:nowrap}
+.mark.ok{color:var(--ok)} .mark.no{color:var(--stop)}
+button{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gate);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+textarea{width:100%;min-height:220px;font:inherit;font-size:.9rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.q{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.q .stem{font-weight:500;margin-bottom:6px}
+.q .lo{font-size:.78rem;color:var(--gate);font-weight:700}
+.q .fb{margin-top:6px;font-size:.92rem;padding:6px 10px;border-radius:6px;display:none}
+.q .fb.show{display:block}
+.q .fb.ok{background:var(--accent-soft)} .q .fb.no{background:var(--stop-soft)}
+.score{font-weight:700}
+footer{font-size:.85rem;color:var(--muted)}
+footer ul{padding-left:20px}
+.dim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.dim div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.88rem}
+.dim .pass{border-color:var(--ok)} .dim .fail{border-color:var(--stop);background:var(--stop-soft)} .dim .na{opacity:.6}
+.dim b{display:block}
+input[type=date]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%}
+</style></head><body>
+<main>
+<header>
+  <div class="brand"><img src="logo.png" alt="Dr VIT"><span class="org">Siam edu.</span></div>
+  <h1>แอปบทที่ 16 การวางแผนภาษี การตรวจสอบ การประเมิน และกรณีบูรณาการ</h1>
+  <p>แอปนี้ใช้คู่กับบทที่ 16 ฝึกคำนวณภาระรวมและต้นทุนของการรอ นับกำหนดเวลาของหมายเรียก การอุทธรณ์ และการฟ้องศาล และทดสอบแผนภาษีด้วยหลักทดสอบสามข้อของผู้เขียน</p>
+  <p class="note">ตัวเลขเป็นข้อมูลจำลองเพื่อการสอน สถานะกฎหมาย ณ 29 พ.ย. 2569 ห้ามนำข้อมูลผู้เสียภาษีจริงใส่แอปหรือ GenAI</p>
+</header>
+
+<section class="lab"><span class="lab-tag">ใบงาน 1 · LO3 · LO5</span><h2>ภาระรวมและต้นทุนของการรอ (ตัวอย่าง 16.2 และ 16.3)</h2>
+<p>ค่าตั้งต้นตรงกับตัวอย่าง 16.2 ภาระรวม 5,220,000 บาท ใส่จำนวนเดือนที่รอเพิ่มเพื่อดูว่าเงินเพิ่มสูงขึ้นเท่าใด เงินเพิ่มคิดร้อยละ 1.5 ต่อเดือนหรือเศษของเดือน และไม่เกินจำนวนภาษี</p>
+<div class="cols"><div class="num">
+<label>ภาษีที่ประเมินเพิ่ม (บาท)<input id="a1" type="number" value="3000000"></label>
+<label>เบี้ยปรับ (เท่าของภาษี)<select id="m1"><option value="1" selected>หนึ่งเท่า (มาตรา 22)</option><option value="2">สองเท่า (มาตรา 26)</option></select></label>
+<label>เบี้ยปรับที่เหลือหลังลด (ร้อยละ)<input id="p1" type="number" value="50"></label>
+<label>เดือนที่นับเงินเพิ่มถึงวันชำระ<input id="n1" type="number" value="16"></label>
+<label>เดือนที่รอเพิ่มถ้าอุทธรณ์โดยยังไม่ชำระ<input id="w1" type="number" value="36"></label>
+<label>เบี้ยปรับที่ศาลอาจคงไว้ (ร้อยละ)<input id="c1" type="number" value="30"></label>
+</div><div class="tbl"><table><tbody id="t1"></tbody></table></div></div>
+<div class="verdict" id="v1"></div></section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 2 · LO1 · LO2</span><h2>กำหนดเวลาของหมายเรียก การอุทธรณ์ และการฟ้องศาล (หัวข้อ 16.4 และ 16.6)</h2>
+<p>ค่าตั้งต้นตรงกับกรณีนำบท ยื่น ภ.ง.ด.50 วันที่ 30 พ.ค. 2568 และได้รับหมายเรียกวันที่ 20 มี.ค. 2569 วันที่ในช่องกรอกเป็นปีคริสต์ศักราชตามปฏิทินของเครื่อง แอปแสดงผลเป็นปีพุทธศักราช</p>
+<div class="cols"><div class="num">
+<label>วันยื่น ภ.ง.ด.50<input id="d1" type="date" value="2025-05-30"></label>
+<label>วันที่ออกหมายเรียก<input id="d2" type="date" value="2026-03-20"></label>
+<label>วันที่ได้รับแจ้งการประเมิน<input id="d3" type="date" value=""></label>
+<label>วันที่ได้รับแจ้งคำวินิจฉัยอุทธรณ์<input id="d4" type="date" value=""></label>
+</div><div class="tbl"><table><tbody id="t2"></tbody></table></div></div>
+<p class="note">กรอบสองปีของมาตรา 19 ใช้กับภาษีเงินได้ ส่วน VAT และภาษีธุรกิจเฉพาะใช้อำนาจตามมาตรา 88/4 และ 91/15 กำหนด 30 วันนับจากวันที่ได้รับแจ้งตามกฎหมาย ไม่ใช่วันที่ฝ่ายบัญชีได้รับเอกสาร</p></section>
+
+<section class="lab"><span class="lab-tag">ใบงาน 3 · LO4 · LO6</span><h2>หลักทดสอบสามข้อของการวางแผนภาษีอากร (หัวข้อ 16.8 และตาราง 16.5)</h2>
+<p>เลือกผลของแต่ละข้อสำหรับธุรกรรมที่จะทดสอบ ค่าตั้งต้นคือเงินให้กู้ 30 ล้านบาทผ่านบริษัท บี ในกรณีนำบท</p>
+<div class="cols"><div>
+<fieldset><legend>ข้อ 1 เหตุอันสมควรทางธุรกิจ</legend><label class="opt"><input type="radio" name="q1" value="pass"> ผ่าน</label><label class="opt"><input type="radio" name="q1" value="fail" checked> ไม่ผ่าน</label><label class="opt"><input type="radio" name="q1" value="na"> ไม่เกี่ยว</label></fieldset>
+<fieldset><legend>ข้อ 2 เจตนาที่แท้จริงของคู่สัญญา</legend><label class="opt"><input type="radio" name="q2" value="pass"> ผ่าน</label><label class="opt"><input type="radio" name="q2" value="fail" checked> ไม่ผ่าน</label></fieldset>
+<fieldset><legend>ข้อ 3 เงื่อนไขของบทยกเว้นครบทั้งในรูปแบบและในความจริงทางเศรษฐกิจ</legend><label class="opt"><input type="radio" name="q3" value="pass"> ผ่าน</label><label class="opt"><input type="radio" name="q3" value="fail" checked> ไม่ผ่าน</label><label class="opt"><input type="radio" name="q3" value="na"> ไม่เกี่ยว</label></fieldset>
+<label class="opt"><input type="checkbox" id="fake"> เอกสารแสดงข้อเท็จจริงที่ไม่เกิดขึ้นจริง</label>
+</div><div id="g3"></div></div></section>
+
+<!--ATX:DATA-->
+
+<footer><p><b>ที่มาของตัวเลขตั้งต้น:</b> ตัวอย่าง 16.2 (ภาษี 3,000,000 บาท เบี้ยปรับหลังลด 1,500,000 บาท เงินเพิ่ม 16 เดือน 720,000 บาท) ตัวอย่าง 16.3 (รอเพิ่ม 36 เดือน) และกรณีนำบทในหัวข้อ 16.1 และ 16.14.1</p>
+<p><b>ข้อจำกัด:</b> แอปนับเดือนตามที่ผู้ใช้กรอก ไม่คำนวณวันหยุดราชการหรือการขยายเวลาเฉพาะราย และไม่แทนคำปรึกษาทางกฎหมาย</p>
+<p>Dr VIT · Siam edu. ใช้คู่กับตำราภาษีชั้นสูง บทที่ 16</p></footer>
+</main>
+<script>
+function fmt(x){return Math.round(x).toLocaleString('th-TH')}
+// ใบงาน 1: ภาระรวม (มาตรา 22 26 27)
+function burden(t){
+  const penalty=t.tax*t.mult*t.keep/100;
+  const sur=Math.min(t.tax*0.015*t.months,t.tax);
+  const capMonths=Math.ceil(100/1.5);
+  return {penalty,sur,total:t.tax+penalty+sur,capMonths};
+}
+function waitCost(t){
+  const now=burden(t), later=burden({...t,months:t.months+t.wait}), court=burden({...t,months:t.months+t.wait,keep:t.court});
+  return {now,later,court,extra:later.sur-now.sur,courtSaving:now.penalty-court.penalty};
+}
+// ใบงาน 2: กำหนดเวลา
+function addYears(d,y){const x=new Date(d);x.setFullYear(x.getFullYear()+y);return x}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function be(d){return d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}
+// ใบงาน 3: หลักทดสอบสามข้อ
+function threeTest(q1,q2,q3,fake){
+  if(fake) return {cls:'stop',text:'การหนีภาษีอากร เอกสารแสดงข้อเท็จจริงที่ไม่เกิดขึ้น (หัวข้อ 16.7)'};
+  if(q2==='fail') return {cls:'stop',text:'เสี่ยงต่อการประเมินตามธุรกรรมที่แท้จริง ศาลถือตามธุรกรรมที่ซ่อนอยู่ (หัวข้อ 16.8)'};
+  if(q1==='fail') return {cls:'stop',text:'การหลบหลีกภาษีอากร ไทยใช้บทเฉพาะเรื่อง เช่น มาตรา 65 ทวิ (4) (หัวข้อ 16.8)'};
+  if(q3==='fail') return {cls:'stop',text:'ต้องเสียภาษี เพราะเงื่อนไขของบทยกเว้นไม่ครบ (ตาราง 16.5)'};
+  return {cls:'pass',text:'การวางแผนภาษีอากร ผ่านทั้งสามข้อ (หัวข้อ 16.8)'};
+}
+if(typeof module!=='undefined'){module.exports={burden,waitCost,threeTest,addYears,addDays}}
+if(typeof document!=='undefined'){
+  const $=id=>document.getElementById(id), v=id=>Number($(id).value)||0;
+  function draw1(){
+    const r=waitCost({tax:v('a1'),mult:v('m1'),keep:v('p1'),months:v('n1'),wait:v('w1'),court:v('c1')});
+    $('t1').innerHTML=`<tr><th>รายการ</th><th class="n">ชำระตอนนี้</th><th class="n">รอเพิ่ม ${v('w1')} เดือน</th></tr>
+<tr><td>ภาษีที่ประเมินเพิ่ม</td><td class="n">${fmt(v('a1'))}</td><td class="n">${fmt(v('a1'))}</td></tr>
+<tr><td>เบี้ยปรับหลังลด</td><td class="n">${fmt(r.now.penalty)}</td><td class="n">${fmt(r.later.penalty)}</td></tr>
+<tr><td>เงินเพิ่ม</td><td class="n">${fmt(r.now.sur)}</td><td class="n">${fmt(r.later.sur)}</td></tr>
+<tr class="total"><td>ภาระรวม</td><td class="n">${fmt(r.now.total)}</td><td class="n">${fmt(r.later.total)}</td></tr>`;
+    $('v1').innerHTML=`การรอทำให้เงินเพิ่มสูงขึ้น ${fmt(r.extra)} บาท ถ้าศาลคงเบี้ยปรับร้อยละ ${v('c1')} จะลดเบี้ยปรับได้ ${fmt(r.courtSaving)} บาท เงินเพิ่มถึงเพดานเท่าภาษีเมื่อนับได้ ${r.now.capMonths} เดือน`;
+  }
+  function draw2(){
+    const rows=[];
+    if($('d1').value){const f=new Date($('d1').value), lim=addYears(f,2);rows.push(`<tr><td>ออกหมายเรียกภาษีเงินได้ได้ถึง (มาตรา 19)</td><td class="n">${be(lim)}</td></tr>`);
+      if($('d2').value){const s=new Date($('d2').value);rows.push(`<tr><td>หมายเรียกที่ออก</td><td class="n">${be(s)} <span class="mark ${s<=lim?'ok':'no'}">${s<=lim?'ภายในกำหนด':'พ้นกำหนด'}</span></td></tr>`)}}
+    if($('d3').value) rows.push(`<tr><td>ยื่นอุทธรณ์ได้ถึง (30 วัน)</td><td class="n">${be(addDays(new Date($('d3').value),30))}</td></tr>`);
+    if($('d4').value) rows.push(`<tr><td>ฟ้องศาลภาษีอากรได้ถึง (30 วัน)</td><td class="n">${be(addDays(new Date($('d4').value),30))}</td></tr>`);
+    $('t2').innerHTML=rows.join('');
+  }
+  function draw3(){
+    const g=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
+    const r=threeTest(g('q1'),g('q2'),g('q3'),$('fake').checked);
+    $('g3').innerHTML=`<div class="gate ${r.cls}"><span class="dot">${r.cls==='pass'?'✓':'!'}</span><div><b>${r.text}</b><small>ผลนี้ช่วยจัดลำดับการวิเคราะห์ ไม่ใช่คำวินิจฉัยของเจ้าพนักงานหรือศาล</small></div></div>`;
+  }
+  document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',()=>{draw1();draw2();draw3()}));
+  draw1();draw2();draw3();
+}
+</script>
+</body></html>
