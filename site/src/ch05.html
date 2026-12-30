@@ -156,8 +156,8 @@ input.txt{width:100%;font:inherit;padding:4px 6px;border:1px solid var(--line);b
   <div id="divr" style="font-size:.88rem;color:var(--muted);margin-top:6px"></div>
   <div class="row"><button class="ghost" id="d_add">เพิ่มแถว</button><button class="ghost" id="d_case">กลับค่ากรณีนำบท ง</button></div>
   <h3 style="font-family:var(--display);font-size:1.05rem;margin:18px 0 6px">ตารางปรับกำไรสุทธิทางบัญชีเป็นกำไรสุทธิทางภาษีอากร</h3>
-  <div class="tbl"><table><thead><tr><th>รายการปรับปรุง</th><th class="n">บวก (หัก) บาท</th><th>ประเภทผลแตกต่าง</th><th>เหตุผล</th></tr></thead><tbody id="rec"></tbody></table></div>
-  <p class="note" style="margin-top:10px">ตารางนี้สมมติว่างบการเงินตามมาตรฐานการรายงานทางการเงินสำหรับกิจการที่ไม่มีส่วนได้เสียสาธารณะ (Thai Financial Reporting Standard for Non-Publicly Accountable Entities: TFRS for NPAEs) รับรู้ค่าเช่าและแปลงค่าเงินตราต่างประเทศตรงกับภาษี จึงไม่มีบรรทัดของใบงาน 1 และ 3 ถ้าบัญชีใช้วิธีอื่น ต้องเพิ่มบรรทัดผลแตกต่างชั่วคราว (ดูบทที่ 3)</p>
+  <div class="tbl"><table><thead><tr><th>รายการปรับปรุง</th><th class="n">บวก (หัก) บาท</th><th>ประเภทผลต่าง</th><th>เหตุผล</th></tr></thead><tbody id="rec"></tbody></table></div>
+  <p class="note" style="margin-top:10px">ตารางนี้สมมติว่างบการเงินตามมาตรฐานการรายงานทางการเงินสำหรับกิจการที่ไม่มีส่วนได้เสียสาธารณะ (Thai Financial Reporting Standard for Non-Publicly Accountable Entities: TFRS for NPAEs) รับรู้ค่าเช่าและแปลงค่าเงินตราต่างประเทศตรงกับภาษี จึงไม่มีบรรทัดของใบงาน 1 และ 3 ถ้าบัญชีใช้วิธีอื่น ต้องเพิ่มบรรทัดผลต่างชั่วคราว (ดูบทที่ 3)</p>
 </section>
 
 <!--ATX:DATA-->
@@ -243,7 +243,7 @@ function run2(){
   if(!$('#e1').checked) v='ไม่ครบองค์ประกอบข้อ 1 มาตรา 65 ทวิ (4) ไม่ใช้กับธุรกรรมนี้';
   else if(r.gap<=0) v='คิดอัตราไม่ต่ำกว่าราคาตลาด ไม่ครบองค์ประกอบข้อ 2';
   else if($('#e3').checked) v='ผู้เสียภาษีอ้างเหตุอันสมควร ผู้เขียนเห็นว่าภาระพิสูจน์แบ่งเป็นสองขั้น เจ้าพนักงานประเมินต้องแสดงราคาเปรียบเทียบที่น่าเชื่อถือก่อน (คำพิพากษาศาลฎีกาที่ 1680/2547) แล้วผู้เสียภาษีต้องหักล้างด้วยเอกสารที่เตรียมไว้ตั้งแต่วันทำธุรกรรม (คำพิพากษาศาลฎีกาที่ 6693/2540) ตามหัวข้อ 5.5.2';
-  else v='ครบสามองค์ประกอบ เจ้าพนักงานประเมินประเมินดอกเบี้ยตามราคาตลาดได้ บวกกลับเป็นผลแตกต่างถาวร ถ้าให้กู้เป็นทางค้าปกติ ต้องตรวจภาษีธุรกิจเฉพาะตามมาตรา 91/2 (5) ด้วย';
+  else v='ครบสามองค์ประกอบ เจ้าพนักงานประเมินประเมินดอกเบี้ยตามราคาตลาดได้ บวกกลับเป็นผลต่างถาวร ถ้าให้กู้เป็นทางค้าปกติ ต้องตรวจภาษีธุรกิจเฉพาะตามมาตรา 91/2 (5) ด้วย';
   $('#mktv').textContent=v; run4();
 }
 $('#m_case').onclick=()=>{setV({'#m_p':50000000,'#m_mk':5,'#m_c':0,'#m_n':12,'#e1':true,'#e3':false});run2();};
@@ -265,7 +265,7 @@ $('#f_ex').onclick=()=>{setV({'#f_k':'liab','#f_fc':50000,'#f_b':35,'#f_y':35.4}
 /* ใบงาน 4 */
 const CASE_D=[
   {payer:'thai',name:'บริษัทจำกัดไทย',amt:2000000,pct:10,crossHold:false,before3:true,after3:true,months6:true,foreignRate:0},
-  {payer:'thai',name:'บริษัทลูก',amt:3000000,pct:40,crossHold:false,before3:true,after3:true,months6:true,foreignRate:0}
+  {payer:'thai',name:'บริษัทย่อย',amt:3000000,pct:40,crossHold:false,before3:true,after3:true,months6:true,foreignRate:0}
 ];
 let D=JSON.parse(JSON.stringify(CASE_D));
 const yn=(i,k,v)=>`<input type="checkbox" data-i="${i}" data-k="${k}" ${v?'checked':''} aria-label="${k}">`;
@@ -277,8 +277,8 @@ function run4(){
   $('#div').querySelectorAll('input,select').forEach(e=>e.onchange=()=>{const d=D[e.dataset.i],k=e.dataset.k;d[k]=e.type==='checkbox'?e.checked:(e.tagName==='SELECT'?e.value:+e.value||0);run4();});
   const mi=marketInterest({principal:num('#m_p'),market:num('#m_mk'),charged:num('#m_c'),months:num('#m_n'),elements:$('#e1').checked,reason:$('#e3').checked}).add;
   const lines=[];
-  if(mi) lines.push(['ดอกเบี้ยตามราคาตลาดที่ไม่มีในบัญชี (ใบงาน 2)',mi,'ผลแตกต่างถาวร','มาตรา 65 ทวิ (4)']);
-  res.forEach((r,i)=>{if(r.exempt) lines.push([`เงินปันผลแถว ${i+1} ส่วนที่ได้รับยกเว้น`,-r.exempt,'ผลแตกต่างถาวร',D[i].payer==='thai'?'มาตรา 65 ทวิ (10)':'มาตรา 5 วีสติ พ.ร.ฎ. (ฉบับที่ 10)']);});
+  if(mi) lines.push(['ดอกเบี้ยตามราคาตลาดที่ไม่มีในบัญชี (ใบงาน 2)',mi,'ผลต่างถาวร','มาตรา 65 ทวิ (4)']);
+  res.forEach((r,i)=>{if(r.exempt) lines.push([`เงินปันผลแถว ${i+1} ส่วนที่ได้รับยกเว้น`,-r.exempt,'ผลต่างถาวร',D[i].payer==='thai'?'มาตรา 65 ทวิ (10)':'มาตรา 5 วีสติ พ.ร.ฎ. (ฉบับที่ 10)']);});
   const net=lines.reduce((s,x)=>s+x[1],0);
   $('#rec').innerHTML=lines.map(x=>`<tr><td>${x[0]}</td><td class="n">${fmt(x[1])}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('')+
    `<tr class="total"><td>ผลสุทธิต่อกำไรสุทธิ</td><td class="n">${fmt(net)}</td><td></td><td></td></tr><tr class="total"><td>ผลต่อภาษีเงินได้นิติบุคคลที่อัตราร้อยละ 20</td><td class="n">${fmt(net*0.2)}</td><td></td><td></td></tr>`;

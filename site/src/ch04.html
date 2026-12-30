@@ -285,7 +285,7 @@ function run3(){
     ['8. ภาษีที่ต้องชำระเพิ่มก่อนหักภาษีที่ถูกหัก ณ ที่จ่าย',fmt(r.payable)]
   ];
   $('#sur').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td class="n">${x[1]}</td></tr>`).join('');
-  $('#surk').innerHTML=`<div><small>เงินเพิ่มตามมาตรา 67 ตรี</small><b>${fmt(r.surcharge)}</b></div><div><small>ชำระพร้อม ภ.ง.ด.50 (ภาษี + เงินเพิ่ม − ภาษีที่ถูกหัก)</small><b>${fmt(r.cash-wht)}</b></div><div><small>ปรับกำไรสุทธิทางบัญชี บวกกลับ (65 ตรี (6) ผลแตกต่างถาวร)</small><b>${fmt(r.surcharge)}</b></div>`;
+  $('#surk').innerHTML=`<div><small>เงินเพิ่มตามมาตรา 67 ตรี</small><b>${fmt(r.surcharge)}</b></div><div><small>ชำระพร้อม ภ.ง.ด.50 (ภาษี + เงินเพิ่ม − ภาษีที่ถูกหัก)</small><b>${fmt(r.cash-wht)}</b></div><div><small>ปรับกำไรสุทธิทางบัญชี บวกกลับ (65 ตรี (6) ผลต่างถาวร)</small><b>${fmt(r.surcharge)}</b></div>`;
 }
 
 /* ใบงาน 4 */

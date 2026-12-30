@@ -95,7 +95,7 @@ input.txt{width:100%;font:inherit;padding:4px 6px;border:1px solid var(--line);b
 <section class="lab" id="w1">
   <span class="lab-tag">ใบงาน 1 · LO2</span>
   <h2>ค่าเสื่อมราคาปีแรก: บัญชีเทียบภาษี</h2>
-  <p>คิดตามจำนวนวันที่ใช้งานในรอบปีปฏิทินและปัดสองตำแหน่งทีละบรรทัด ตามหัวข้อ 6.8 รถยนต์นั่งหักจากฐานไม่เกิน 1,000,000 บาทตามมาตรา 5 ส่วนต่างของต้นทุนส่วนเกินเป็นผลแตกต่างถาวรระหว่างใช้งาน</p>
+  <p>คิดตามจำนวนวันที่ใช้งานในรอบปีปฏิทินและปัดสองตำแหน่งทีละบรรทัด ตามหัวข้อ 6.8 รถยนต์นั่งหักจากฐานไม่เกิน 1,000,000 บาทตามมาตรา 5 ส่วนต่างของต้นทุนส่วนเกินเป็นผลต่างถาวรระหว่างใช้งาน</p>
   <div class="tbl"><table><thead><tr><th>ทรัพย์สิน</th><th class="n">ราคาทุน</th><th>วันพร้อมใช้</th><th class="n">อัตราบัญชี %</th><th class="n">อัตราภาษี %</th><th>รถยนต์นั่ง</th><th class="n">บัญชี</th><th class="n">ภาษี</th><th class="n">บวกกลับ</th></tr></thead><tbody id="assets"></tbody></table></div>
   <div class="row"><button class="ghost" id="a_add">เพิ่มทรัพย์สิน</button><button class="ghost" id="a_case">กรณีนำบท ก และ ข</button><button class="ghost" id="a_ex">แบบฝึกหัดระดับ 2 ข้อ 1</button></div>
   <div id="assetn" style="font-size:.88rem;color:var(--muted);margin-top:8px"></div>
@@ -156,7 +156,7 @@ input.txt{width:100%;font:inherit;padding:4px 6px;border:1px solid var(--line);b
   <h2>ตารางปรับกำไรสุทธิทางบัญชีเป็นกำไรสุทธิทางภาษีอากร</h2>
   <p>รวมผลจากใบงาน 1 ถึง 4 อัตโนมัติ ค่าตั้งต้นตรงกับตาราง 6.8.3 กำไรสุทธิทางภาษีอากร 12,695,616.44 บาท</p>
   <div class="num" style="max-width:340px"><div style="grid-column:1/-1"><label for="p_book">กำไรสุทธิทางบัญชีก่อนภาษี</label><input id="p_book" type="number" value="10000000" step="100000"></div></div>
-  <div class="tbl" style="margin-top:10px"><table><thead><tr><th>รายการ</th><th class="n">บวก (หัก) บาท</th><th>ประเภทผลแตกต่าง</th></tr></thead><tbody id="rec"></tbody></table></div>
+  <div class="tbl" style="margin-top:10px"><table><thead><tr><th>รายการ</th><th class="n">บวก (หัก) บาท</th><th>ประเภทผลต่าง</th></tr></thead><tbody id="rec"></tbody></table></div>
 </section>
 
 <!--ATX:DATA-->
@@ -252,7 +252,7 @@ function run2(){
   $('#debts').innerHTML=D.map((d,i)=>{const r=badDebt({amt:d.amt,action:d.action,approved:d.approved,legalExceeds:d.legal,related:d.rel});return `<tr><td><input class="txt" style="width:60px" data-i="${i}" data-k="name" value="${d.name}"></td><td class="n"><input class="amt" type="number" data-i="${i}" data-k="amt" value="${d.amt}" step="50000"></td><td class="n"><input class="amt" type="number" data-i="${i}" data-k="book" value="${d.book}" step="50000"></td><td><select style="width:220px" data-i="${i}" data-k="action">${Object.keys(EV).map(k=>`<option value="${k}" ${k===d.action?'selected':''}>${EV[k]}</option>`).join('')}</select></td><td>${cb(i,'approved',d.approved,'อนุมัติ')}</td><td>${cb(i,'legal',d.legal,'ค่าฟ้องสูงกว่าหนี้')}</td><td>${cb(i,'rel',d.rel,'ลูกหนี้เป็นกรรมการ')}</td><td style="min-width:240px"><span class="mark ${r.ok?'ok':'no'}">${r.ok?'หักได้':'ยังหักไม่ได้'}</span> <small>${r.clause}</small><br><small>${r.note}</small></td></tr>`;}).join('');
   $('#debts').querySelectorAll('input,select').forEach(e=>e.onchange=()=>{const d=D[e.dataset.i],k=e.dataset.k;d[k]=e.type==='checkbox'?e.checked:(k==='amt'||k==='book'?+e.value||0:e.value);run2();});
   const s=debtSum();
-  $('#debtn').textContent=`หักได้ทางภาษีในรอบนี้ ${fmt(s.tax)} บาท บัญชีรับรู้ ${fmt(s.book)} บาท ส่วนต่างที่ต้องปรับ ${fmt(s.book-s.tax)} บาท (ผลแตกต่างชั่วคราว)`;
+  $('#debtn').textContent=`หักได้ทางภาษีในรอบนี้ ${fmt(s.tax)} บาท บัญชีรับรู้ ${fmt(s.book)} บาท ส่วนต่างที่ต้องปรับ ${fmt(s.book-s.tax)} บาท (ผลต่างชั่วคราว)`;
   run5();
 }
 function debtSum(){let book=0,tax=0;D.forEach(d=>{const r=badDebt({amt:d.amt,action:d.action,approved:d.approved,legalExceeds:d.legal,related:d.rel});book+=d.book;if(r.ok)tax+=d.amt;});return {book,tax};}
@@ -263,7 +263,7 @@ $('#d_ex').onclick=()=>{D=clone(D_EX);run2();};
 /* ใบงาน 3 */
 function run3(){
   const r=inventory({cost:num('#i_c'),nrv:num('#i_n'),market:num('#i_m')});
-  $('#inv').innerHTML=`<tr><td>บัญชีปรับลด (ราคาทุน − มูลค่าสุทธิที่จะได้รับ)</td><td class="n">${fmt(r.book)}</td></tr><tr><td>ภาษีหักได้ (ราคาทุน − ราคาตลาดที่มีหลักฐาน ไม่เกินส่วนที่บัญชีปรับลด)</td><td class="n">${fmt(r.tax)}</td></tr><tr class="total"><td>บวกกลับ (ผลแตกต่างชั่วคราว กลับรายการเมื่อขายหรือทำลาย)</td><td class="n">${fmt(r.addBack)}</td></tr>`;
+  $('#inv').innerHTML=`<tr><td>บัญชีปรับลด (ราคาทุน − มูลค่าสุทธิที่จะได้รับ)</td><td class="n">${fmt(r.book)}</td></tr><tr><td>ภาษีหักได้ (ราคาทุน − ราคาตลาดที่มีหลักฐาน ไม่เกินส่วนที่บัญชีปรับลด)</td><td class="n">${fmt(r.tax)}</td></tr><tr class="total"><td>บวกกลับ (ผลต่างชั่วคราว กลับรายการเมื่อขายหรือทำลาย)</td><td class="n">${fmt(r.addBack)}</td></tr>`;
   run5();
 }
 $('#i_case').onclick=()=>{$('#i_c').value=8000000;$('#i_n').value=7100000;$('#i_m').value=7300000;run3();};
