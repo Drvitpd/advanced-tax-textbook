@@ -84,7 +84,7 @@ input.txt{width:100%;font:inherit;padding:4px 6px;border:1px solid var(--line);b
 <header>
   <div class="brand"><img src="logo.png" alt="Dr VIT"><span class="org">Siam edu.</span></div>
   <h1>แอปบทที่ 3 กระดาษทำการกระทบยอดกำไรสู่ ภ.ง.ด.50</h1>
-  <p>แอปนี้ใช้คู่กับบทที่ 3 ของตำราภาษีชั้นสูง ผู้เรียนจำแนกผลแตกต่างถาวรและชั่วคราว จัดทำกระดาษทำการปรับปรุงกำไรสุทธิทางบัญชีเป็นกำไรสุทธิทางภาษีอากร คำนวณภาษีเงินได้รอการตัดบัญชี และเทียบค่าใช้จ่ายภาษีระหว่าง TFRS กับ TFRS for NPAEs</p>
+  <p>แอปนี้ใช้คู่กับบทที่ 3 ของตำราภาษีชั้นสูง ผู้เรียนจำแนกผลต่างถาวรและชั่วคราว จัดทำกระดาษทำการปรับปรุงกำไรสุทธิทางบัญชีเป็นกำไรสุทธิทางภาษีอากร คำนวณภาษีเงินได้รอการตัดบัญชี และเทียบค่าใช้จ่ายภาษีระหว่าง TFRS กับ TFRS for NPAEs</p>
   <p class="note">ตัวเลขตั้งต้นมาจากกรณีบริษัท ชลธารอุตสาหกรรม จำกัด (ชื่อสมมติ) ในบท ใช้เพื่อการเรียนรู้ ไม่ใช่คำปรึกษาภาษีสำหรับกรณีจริง แอปไม่แสดงเลขบรรทัดของแบบ ภ.ง.ด.50 เพราะกรมสรรพากรปรับผังแบบได้ทุกปี และห้ามนำข้อมูลลูกค้าจริงใส่แอปหรือเครื่องมือปัญญาประดิษฐ์</p>
 </header>
 
@@ -103,7 +103,7 @@ input.txt{width:100%;font:inherit;padding:4px 6px;border:1px solid var(--line);b
   <div class="row"><button class="ghost" id="p1">ปีแรก 2568 (กรณีเปิดบท)</button><button class="ghost" id="p2">ปีที่สอง 2569 (ตัวอย่างที่ 3.3)</button></div>
   <div class="num" style="margin-top:12px">
     <div><label for="w_book">กำไรก่อนภาษีตามงบการเงิน (บาท)</label><input id="w_book" type="number"></div>
-    <div><label for="w_open">ผลแตกต่างชั่วคราวสะสมต้นปี (บาท)</label><input id="w_open" type="number"></div>
+    <div><label for="w_open">ผลต่างชั่วคราวสะสมต้นปี (บาท)</label><input id="w_open" type="number"></div>
     <div><label for="w_rate">อัตราภาษีทั่วไป (ร้อยละ)</label><input id="w_rate" type="number" value="20"></div>
   </div>
   <div class="tbl" style="margin-top:12px"><table><thead><tr><th>รายการ</th><th class="n">จำนวน (บาท)</th><th>บวก/หัก</th><th>ประเภท</th><th></th></tr></thead><tbody id="w_rows"></tbody></table></div>
@@ -118,13 +118,13 @@ input.txt{width:100%;font:inherit;padding:4px 6px;border:1px solid var(--line);b
 <section class="lab" id="w3">
   <span class="lab-tag">ใบงาน 3 · LO2 LO4</span>
   <h2>ตารางกลับรายการค่าเสื่อมราคา</h2>
-  <p>ค่าตั้งต้นคือตัวอย่างที่ 3.2 ยอดปรับรวมตลอดอายุเป็นศูนย์ซึ่งเป็นลักษณะของผลแตกต่างชั่วคราว ทางปฏิบัติต้องคงมูลค่าไว้ 1 บาทตามมาตรา 8 ของ พ.ร.ฎ. ฉบับที่ 145 ตารางนี้ปัดเพื่อความชัดเจนเช่นเดียวกับในบท</p>
+  <p>ค่าตั้งต้นคือตัวอย่างที่ 3.2 ยอดปรับรวมตลอดอายุเป็นศูนย์ซึ่งเป็นลักษณะของผลต่างชั่วคราว ทางปฏิบัติต้องคงมูลค่าไว้ 1 บาทตามมาตรา 8 ของ พ.ร.ฎ. ฉบับที่ 145 ตารางนี้ปัดเพื่อความชัดเจนเช่นเดียวกับในบท</p>
   <div class="num">
     <div><label for="d_cost">ราคาทุน (บาท)</label><input id="d_cost" type="number" value="3000000"></div>
     <div><label for="d_life">อายุตามบัญชี (ปี)</label><input id="d_life" type="number" value="3"></div>
     <div><label for="d_rate">อัตราสูงสุดทางภาษี (ร้อยละต่อปี)</label><input id="d_rate" type="number" value="20"></div>
   </div>
-  <div class="tbl" style="margin-top:12px"><table><thead><tr><th>ปี</th><th class="n">บัญชี</th><th class="n">ภาษี</th><th class="n">ปรับใน ภ.ง.ด.50</th><th class="n">ผลแตกต่างสะสม</th><th class="n">DTA สิ้นปี</th></tr></thead><tbody id="d_rows"></tbody></table></div>
+  <div class="tbl" style="margin-top:12px"><table><thead><tr><th>ปี</th><th class="n">บัญชี</th><th class="n">ภาษี</th><th class="n">ปรับใน ภ.ง.ด.50</th><th class="n">ผลต่างสะสม</th><th class="n">DTA สิ้นปี</th></tr></thead><tbody id="d_rows"></tbody></table></div>
 </section>
 
 <!--ATX:DATA-->
@@ -197,9 +197,9 @@ $('w_add').addEventListener('click',()=>{rows.push({t:'รายการให�
 ['w_book','w_open','w_rate'].forEach(id=>$(id).addEventListener('input',calc));
 function calc(){
   const R=reconcile({book:+$('w_book').value||0,rows,openTemp:+$('w_open').value||0,rate:(+$('w_rate').value||0)/100});
-  $('kpi').innerHTML=[['กำไรสุทธิทางภาษีอากร',R.taxable],['ภาษีของงวดปัจจุบัน (ภ.ง.ด.50)',R.current],['DTA สิ้นปี',R.dtaClose],['ผลแตกต่างชั่วคราวสิ้นปี',R.closeTemp]].map(k=>`<div><small>${k[0]}</small><b>${fmt(k[1])}</b></div>`).join('');
+  $('kpi').innerHTML=[['กำไรสุทธิทางภาษีอากร',R.taxable],['ภาษีของงวดปัจจุบัน (ภ.ง.ด.50)',R.current],['DTA สิ้นปี',R.dtaClose],['ผลต่างชั่วคราวสิ้นปี',R.closeTemp]].map(k=>`<div><small>${k[0]}</small><b>${fmt(k[1])}</b></div>`).join('');
   $('cmp').innerHTML=`<tr><td>ภาษีของงวดปัจจุบัน</td><td class="n">${fmt(R.current)}</td><td class="n">${fmt(R.current)}</td></tr><tr><td>ภาษีเงินได้รอการตัดบัญชี (เปลี่ยนแปลง DTA)</td><td class="n">${fmt(R.deferred)}</td><td class="n">-</td></tr><tr class="total"><td>ค่าใช้จ่ายภาษีในงบกำไรขาดทุน</td><td class="n">${fmt(R.tfrs)}</td><td class="n">${fmt(R.npaes)}</td></tr><tr><td>อัตราภาษีที่แท้จริง</td><td class="n">${R.etrT.toFixed(2)}%</td><td class="n">${R.etrN.toFixed(2)}%</td></tr>`;
-  $('rec').innerHTML=`<tr><td>กำไรก่อนภาษี × อัตราภาษีทั่วไป</td><td class="n">${fmt(R.recon.base)}</td></tr><tr><td>ผลกระทบของผลแตกต่างถาวรสุทธิ (${fmt(R.perm)} × อัตรา)</td><td class="n">${fmt(R.recon.permEffect)}</td></tr><tr class="total"><td>ค่าใช้จ่ายภาษีตาม TAS 12</td><td class="n">${fmt(R.recon.base+R.recon.permEffect)}</td></tr><tr><td colspan="2"><small>${Math.abs(R.recon.base+R.recon.permEffect-R.tfrs)<0.01?'ตรงกับตารางซ้าย: เฉพาะผลแตกต่างถาวรที่ทำให้ ETR เบี่ยงจากอัตราภาษีทั่วไป':'ยังไม่ตรงกับตารางซ้าย เพราะ DTA ต้นปีไม่เท่ากับผลแตกต่างชั่วคราวต้นปีคูณอัตราปัจจุบัน'}</small></td></tr>`;
+  $('rec').innerHTML=`<tr><td>กำไรก่อนภาษี × อัตราภาษีทั่วไป</td><td class="n">${fmt(R.recon.base)}</td></tr><tr><td>ผลกระทบของผลต่างถาวรสุทธิ (${fmt(R.perm)} × อัตรา)</td><td class="n">${fmt(R.recon.permEffect)}</td></tr><tr class="total"><td>ค่าใช้จ่ายภาษีตาม TAS 12</td><td class="n">${fmt(R.recon.base+R.recon.permEffect)}</td></tr><tr><td colspan="2"><small>${Math.abs(R.recon.base+R.recon.permEffect-R.tfrs)<0.01?'ตรงกับตารางซ้าย: เฉพาะผลต่างถาวรที่ทำให้ ETR เบี่ยงจากอัตราภาษีทั่วไป':'ยังไม่ตรงกับตารางซ้าย เพราะ DTA ต้นปีไม่เท่ากับผลต่างชั่วคราวต้นปีคูณอัตราปัจจุบัน'}</small></td></tr>`;
 }
 $('p1').addEventListener('click',()=>load(CASE,10000000,0));
 $('p2').addEventListener('click',()=>load(Y2,12000000,1550000));
